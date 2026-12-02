@@ -110,3 +110,9 @@ Android was built for real on a Linux machine. These steps worked, and the first
 
 Not possible here: Windows, iOS and Mac Catalyst builds (they need Windows or macOS), and running the app (no emulator or device).
 
+## Lesson from the first device deployment
+
+The first run on Windows and Android crashed at start-up with `XamlParseException: StaticResource not found for key IconLabel` in `AlertRow`. Cause: `App` took `AppHostPage` as a constructor parameter. Dependency injection then built the whole page tree before `App.InitializeComponent()` loaded `Colors.xaml` and `Styles.xaml`, so every `StaticResource` lookup failed. No compile, unit test or static check caught it, because a missing resource is only found when a view loads.
+
+Fix: `App` takes `IServiceProvider` and resolves `AppHostPage` in `CreateWindow`. Two tests now guard the rule: one checks that no `App` constructor parameter is a page, and one checks that every `StaticResource` key in the views is defined. Rule for later work: never resolve a view or page before `Application.InitializeComponent()` has run.
+

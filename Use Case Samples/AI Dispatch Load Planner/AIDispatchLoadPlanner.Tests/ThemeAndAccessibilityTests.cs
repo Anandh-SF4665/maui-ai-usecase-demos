@@ -158,4 +158,34 @@ public class ThemeAndAccessibilityTests
             Assert.False(string.IsNullOrWhiteSpace(v.AccessibleName));
         }
     }
+
+    [Fact]
+    public void EveryStaticResourceKey_UsedInXaml_IsDefined()
+    {
+        var appKeys = new HashSet<string>();
+        foreach (var file in new[] { "Resources/Styles/Colors.xaml", "Resources/Styles/Styles.xaml", "App.xaml" })
+            foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(AppDir, file)), @"x:Key=""(\w+)"""))
+                appKeys.Add(m.Groups[1].Value);
+
+        var missing = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(AppDir, "Views"), "*.xaml", SearchOption.AllDirectories))
+        {
+            var xaml = File.ReadAllText(file);
+            var local = Regex.Matches(xaml, @"x:Key=""(\w+)""").Select(m => m.Groups[1].Value).ToHashSet();
+            foreach (Match m in Regex.Matches(xaml, @"\{StaticResource (\w+)\}"))
+                if (!appKeys.Contains(m.Groups[1].Value) && !local.Contains(m.Groups[1].Value))
+                    missing.Add($"{Path.GetFileName(file)}: {m.Groups[1].Value}");
+        }
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void App_DoesNotTakeAPageInItsConstructor()
+    {
+        // A page injected here is built before App.InitializeComponent() loads the shared styles, so every
+        // StaticResource lookup in it throws at start-up. The page must be resolved in CreateWindow instead.
+        var source = File.ReadAllText(Path.Combine(AppDir, "App.xaml.cs"));
+        Assert.DoesNotMatch(@"public\s+App\s*\([^)]*Page", source);
+        Assert.Contains("GetRequiredService<AppHostPage>()", source);
+    }
 }

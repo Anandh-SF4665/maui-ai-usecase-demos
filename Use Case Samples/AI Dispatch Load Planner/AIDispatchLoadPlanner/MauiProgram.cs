@@ -47,7 +47,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ISeedSource, MauiSeedSource>();
         builder.Services.AddSingleton<AiConfigurationService>();
         builder.Services.AddSingleton<AiEnvironmentImporter>();
-        builder.Services.AddSingleton<HttpClient>();
+        builder.Services.AddSingleton(new HttpClient());
         builder.Services.AddSingleton<IChatCompletionClient, AzureOpenAIChatClient>();
         builder.Services.AddSingleton<DispatchPlanningService>();
 

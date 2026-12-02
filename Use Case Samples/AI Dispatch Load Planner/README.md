@@ -206,11 +206,13 @@ The code in `Models/`, `Services/` and most of `ViewModels/` has no MAUI depende
 
 What has been checked:
 
-- 366 unit and ViewModel tests pass. They cover eligibility, capacity boundaries, timing, the plan state machine, approval rules, every AI rejection reason, every AI failure kind, all dispatcher actions, the manifest and the export outcomes.
+- 368 unit and ViewModel tests pass. They cover eligibility, capacity boundaries, timing, the plan state machine, approval rules, every AI rejection reason, every AI failure kind, all dispatcher actions, the manifest and the export outcomes.
 - The Android target builds in Debug with 0 errors and 0 warnings and produces a signed APK. The APK contains `dispatch-seed.json` and the three fonts.
 - The app code and all XAML also compile against the Syncfusion 35.2.15 packages in a plain `net10.0` build.
 - A vulnerability audit of the NuGet packages found nothing.
 - Static checks confirm that every color token exists in light and dark themes and that text colors meet WCAG AA contrast.
+
+The first deployment to a device found a start-up crash that none of these checks could see: `StaticResource not found for key IconLabel`. The `App` constructor took the main page as a parameter, so dependency injection built every view before `App.xaml` had loaded the shared styles. The page is now created in `CreateWindow`, after the styles exist, and two tests guard against the same mistake. Expect more problems of this kind until the app has been run on each platform. Build success and unit tests do not prove that a screen loads.
 
 What has not been checked, and needs a person with the right machine:
 
