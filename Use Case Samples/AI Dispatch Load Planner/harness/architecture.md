@@ -50,7 +50,20 @@ Pure logic (Models, Eligibility, Capacity, Timing, PlanValidation, response vali
 
 ## 3. Packages
 
-`Microsoft.Maui.Controls`, `CommunityToolkit.Mvvm`, `Microsoft.Extensions.Logging.Debug`, and Syncfusion: `Syncfusion.Maui.Core` (SfBusyIndicator, SfEffectsView), `Syncfusion.Maui.DataGrid` (+ export), `Syncfusion.Maui.ListView`, `Syncfusion.Maui.Buttons` (SfSegmentedControl, SfButton), `Syncfusion.Maui.Gauges` (SfLinearGauge), `Syncfusion.Maui.Popup` (SfPopup), `Syncfusion.Maui.BottomSheet`, `Syncfusion.Maui.Shimmer`, `Syncfusion.Maui.Inputs`/`Syncfusion.Maui.Picker` as needed for form fields. Verify exact package IDs and versions against NuGet when scaffolding and pin versions (other samples use `*`; prefer a pinned version for reproducibility). Syncfusion license key from configuration (see 7).
+Pinned in the app csproj: `Microsoft.Maui.Controls` (the SDK's `$(MauiVersion)`), `CommunityToolkit.Mvvm` 8.4.2, `Microsoft.Extensions.Logging.Debug` 10.0.0, and Syncfusion 35.2.15:
+
+| Package | Provides |
+|---|---|
+| `Syncfusion.Maui.Core` | `ConfigureSyncfusionCore`, SfBusyIndicator, SfEffectsView, SfShimmer (XAML namespace `Syncfusion.Maui.Shimmer`, assembly `Syncfusion.Maui.Core`; there is no separate Shimmer package) |
+| `Syncfusion.Maui.Buttons` | SfSegmentedControl, SfButton |
+| `Syncfusion.Maui.ListView` | SfListView |
+| `Syncfusion.Maui.DataGrid`, `Syncfusion.Maui.DataGridExport` | SfDataGrid and its export |
+| `Syncfusion.Maui.Gauges` | SfLinearGauge |
+| `Syncfusion.Maui.Popup` | SfPopup |
+| `Syncfusion.Maui.BottomSheet` | SfBottomSheet (`IsOpen`, `State`, `StateChanged`) |
+| `Syncfusion.Maui.Inputs`, `Syncfusion.Maui.Picker` | form fields |
+
+The Syncfusion license key comes from the `SYNCFUSION_LICENSE_KEY` environment variable (see 7); it is never committed.
 
 ## 4. Services and responsibilities
 
