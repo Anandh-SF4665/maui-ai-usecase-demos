@@ -59,7 +59,8 @@ public sealed partial class AppHostViewModel : ObservableObject
     public bool IsReviewVisible => _navigation.CurrentStep == AppStep.DispatchPlanReview;
     public bool IsApprovedVisible => _navigation.CurrentStep == AppStep.ApprovedDispatchPlan;
     public bool ShowIntake => IsReady && IsIntakeVisible;
-    public bool ShowOtherPages => IsReady && !IsIntakeVisible;
+    public bool ShowReview => IsReady && IsReviewVisible;
+    public bool ShowApprovedPlaceholder => IsReady && IsApprovedVisible;
 
     public string MobileStepText
     {
@@ -71,11 +72,11 @@ public sealed partial class AppHostViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(IsReady), nameof(ShowIntake), nameof(ShowOtherPages))]
+    [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(IsReady), nameof(ShowIntake), nameof(ShowReview), nameof(ShowApprovedPlaceholder))]
     private string? _loadError;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsReady), nameof(ShowIntake), nameof(ShowOtherPages))]
+    [NotifyPropertyChangedFor(nameof(IsReady), nameof(ShowIntake), nameof(ShowReview), nameof(ShowApprovedPlaceholder))]
     private bool _isLoading = true;
 
     public bool HasLoadError => !string.IsNullOrEmpty(LoadError);
@@ -151,7 +152,8 @@ public sealed partial class AppHostViewModel : ObservableObject
         OnPropertyChanged(nameof(IsReviewVisible));
         OnPropertyChanged(nameof(IsApprovedVisible));
         OnPropertyChanged(nameof(ShowIntake));
-        OnPropertyChanged(nameof(ShowOtherPages));
+        OnPropertyChanged(nameof(ShowReview));
+        OnPropertyChanged(nameof(ShowApprovedPlaceholder));
         OnPropertyChanged(nameof(MobileStepText));
     }
 

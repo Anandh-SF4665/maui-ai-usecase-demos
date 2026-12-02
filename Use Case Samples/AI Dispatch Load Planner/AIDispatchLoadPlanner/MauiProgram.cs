@@ -3,8 +3,10 @@ using AIDispatchLoadPlanner.Services;
 using AIDispatchLoadPlanner.Services.Ai;
 using AIDispatchLoadPlanner.ViewModels;
 using AIDispatchLoadPlanner.ViewModels.Intake;
+using AIDispatchLoadPlanner.ViewModels.Review;
 using AIDispatchLoadPlanner.Views;
 using AIDispatchLoadPlanner.Views.Intake;
+using AIDispatchLoadPlanner.Views.Review;
 using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Core.Hosting;
 
@@ -48,6 +50,8 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<PackageIntakeViewModel>();
         builder.Services.AddSingleton<PackageIntakeView>();
+        builder.Services.AddSingleton<DispatchPlanReviewViewModel>();
+        builder.Services.AddSingleton<DispatchPlanReviewView>();
         builder.Services.AddSingleton<AppHostViewModel>();
         builder.Services.AddSingleton<AppHostPage>();
 
@@ -56,6 +60,12 @@ public static class MauiProgram
         ModalViewFactory.Register<PackageEditorViewModel, PackageEditorView>();
         ModalViewFactory.Register<VehicleEditorViewModel, VehicleEditorView>();
         ModalViewFactory.Register<ConfigureAiViewModel, ConfigureAiView>();
+        ModalViewFactory.Register<ShipmentDetailsViewModel, ShipmentDetailsView>();
+        ModalViewFactory.Register<AssignVehicleViewModel, AssignVehicleView>();
+        ModalViewFactory.Register<DeferShipmentViewModel, DeferShipmentView>();
+        ModalViewFactory.Register<PlanningConsiderationsViewModel, PlanningConsiderationsView>();
+        ModalViewFactory.Register<AlternativePlanViewModel, AlternativePlanView>();
+        ModalViewFactory.Register<ApprovePlanViewModel, ApprovePlanView>();
 
 #if DEBUG
         builder.Logging.AddDebug();

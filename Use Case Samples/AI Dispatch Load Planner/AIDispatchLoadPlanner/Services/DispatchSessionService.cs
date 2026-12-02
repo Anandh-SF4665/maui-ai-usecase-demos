@@ -12,6 +12,8 @@ public sealed class DispatchSessionService
     private readonly EligibilityValidationService _eligibility;
     private readonly TimeProvider _time;
     private readonly IDispatchDataService _data;
+    private readonly WhatIfService _whatIf;
+    private readonly Dictionary<string, (string VehicleId, int Stop)> _deferredFrom = new();
     private SeedData? _seed;
 
     public DispatchSessionService(
@@ -22,6 +24,7 @@ public sealed class DispatchSessionService
         _eligibility = eligibility;
         _time = time ?? TimeProvider.System;
         _data = data ?? new DispatchDataService();
+        _whatIf = new WhatIfService(eligibility, validation);
     }
 
     public DispatchSession Session { get; private set; } = new();
@@ -43,6 +46,7 @@ public sealed class DispatchSessionService
     /// <summary>Discards the plan, pinned changes, filters and any edits, restoring the seed data.</summary>
     public void Reset()
     {
+        _deferredFrom.Clear();
         Session = _seed is null ? new DispatchSession() : CreateSession(_seed);
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -124,6 +128,8 @@ public sealed class DispatchSessionService
         if (string.IsNullOrWhiteSpace(reason)) return Result.Failure("A reason is required to schedule a shipment for future dispatch.");
 
         var current = Plan!.Assignments.First(a => a.PackageId == packageId);
+        if (current.Status == AssignmentStatus.Assigned && current.VehicleId is not null)
+            _deferredFrom[packageId] = (current.VehicleId, current.StopSequence);
         var changed = current with
         {
             VehicleId = null,
@@ -133,6 +139,54 @@ public sealed class DispatchSessionService
             FutureDispatchReason = reason.Trim()
         };
         return Commit(packageId, changed, new[] { current.VehicleId });
+    }
+
+    /// <summary>Sets the full stop order of one vehicle in a single recalculation (used when Reorder Stops is finished).</summary>
+    public Result Reorder(string vehicleId, IReadOnlyList<string> orderedPackageIds)
+    {
+        if (Plan is null) return Result.Failure("There is no plan yet.");
+        if (Plan.IsReadOnly) return Result.Failure("The approved plan is read-only.");
+        var route = Plan.Assignments.Where(a => a.Status == AssignmentStatus.Assigned && a.VehicleId == vehicleId).ToList();
+        if (orderedPackageIds.Count != route.Count || orderedPackageIds.Distinct().Count() != route.Count ||
+            !route.All(a => orderedPackageIds.Contains(a.PackageId)))
+            return Result.Failure($"The new order must list exactly the {route.Count} shipments on {vehicleId}.");
+
+        var byId = route.ToDictionary(a => a.PackageId);
+        var reordered = orderedPackageIds
+            .Select((id, i) => byId[id] with { StopSequence = i + 1, Origin = AssignmentOrigin.DispatcherModified })
+            .ToList();
+        var unchanged = route.OrderBy(a => a.StopSequence).Select(a => a.PackageId).SequenceEqual(orderedPackageIds);
+        if (unchanged) return Result.Success();
+        return Apply(Plan.Assignments.Where(a => a.VehicleId != vehicleId).Concat(reordered), new[] { vehicleId });
+    }
+
+    /// <summary>Takes a shipment out of future dispatch: back on its previous vehicle if still eligible, otherwise unassigned.</summary>
+    public Result UndoDefer(string packageId)
+    {
+        var guard = Guard(packageId, out var package);
+        if (!guard.IsSuccess) return guard;
+        var current = Plan!.Assignments.First(a => a.PackageId == packageId);
+        if (current.Status != AssignmentStatus.FutureDispatch) return Result.Failure($"{packageId} is not scheduled for future dispatch.");
+
+        if (_deferredFrom.TryGetValue(packageId, out var from))
+        {
+            var vehicle = Session.Vehicles.FirstOrDefault(v => v.Id == from.VehicleId);
+            if (vehicle is not null && _eligibility.IsEligible(package!, vehicle)) return Reassign(packageId, vehicle.Id);
+        }
+        var changed = current with { VehicleId = null, StopSequence = 0, Status = AssignmentStatus.Unassigned,
+            Origin = AssignmentOrigin.DispatcherModified, FutureDispatchReason = null };
+        return Commit(packageId, changed, Array.Empty<string?>());
+    }
+
+    public IReadOnlyList<ReassignOption> GetReassignOptions(string packageId) =>
+        Plan is null ? Array.Empty<ReassignOption>() : _whatIf.GetReassignOptions(Session, Plan, packageId);
+
+    /// <summary>Shows what a validated suggestion would do. Nothing changes until <see cref="ApplySuggestion"/>.</summary>
+    public Result<PlanPreview> PreviewSuggestion(IEnumerable<ShipmentAssignment> suggested)
+    {
+        if (Plan is null) return Result<PlanPreview>.Failure("There is no plan yet.");
+        if (Plan.IsReadOnly) return Result<PlanPreview>.Failure("The approved plan is read-only.");
+        return Result<PlanPreview>.Success(_whatIf.Preview(Session, Plan, suggested, _time.GetUtcNow()));
     }
 
     /// <summary>

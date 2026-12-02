@@ -1,6 +1,7 @@
 using AIDispatchLoadPlanner.Services;
 using AIDispatchLoadPlanner.ViewModels;
 using AIDispatchLoadPlanner.Views.Intake;
+using AIDispatchLoadPlanner.Views.Review;
 using Syncfusion.Maui.BottomSheet;
 
 namespace AIDispatchLoadPlanner.Views;
@@ -10,11 +11,12 @@ public partial class AppHostPage : ContentPage
 {
     private readonly AppHostViewModel _viewModel;
 
-    public AppHostPage(AppHostViewModel viewModel, PackageIntakeView intake)
+    public AppHostPage(AppHostViewModel viewModel, PackageIntakeView intake, DispatchPlanReviewView review)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
         IntakeHost.Content = intake;
+        ReviewHost.Content = review;
     }
 
     private async void OnLoaded(object? sender, EventArgs e) => await _viewModel.InitializeAsync();

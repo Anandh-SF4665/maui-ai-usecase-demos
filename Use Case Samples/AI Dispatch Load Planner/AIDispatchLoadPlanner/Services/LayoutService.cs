@@ -15,10 +15,15 @@ public sealed class LayoutService
     /// <summary>Raised only when the layout flips, not on every resize.</summary>
     public event EventHandler? LayoutChanged;
 
+    /// <summary>Raised whenever the width changes (used to size equal-width panels).</summary>
+    public event EventHandler? WidthChanged;
+
     public void UpdateWidth(double width)
     {
         if (double.IsNaN(width) || double.IsInfinity(width) || width <= 0) return;
+        var widthChanged = Math.Abs(width - Width) > 0.5;
         Width = width;
+        if (widthChanged) WidthChanged?.Invoke(this, EventArgs.Empty);
         var desktop = width >= DesktopBreakpoint;
         if (desktop == IsDesktopLayout) return;
         IsDesktopLayout = desktop;
