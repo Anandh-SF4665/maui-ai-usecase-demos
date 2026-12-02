@@ -42,6 +42,7 @@ public sealed partial class PackageIntakeViewModel : ObservableObject
         TypeLabels = new[] { AllTypes }.Concat(Enum.GetValues<PackageType>().Select(t => StatePresentation.ForPackageType(t).Text)).ToList();
         _session.Changed += (_, _) => Refresh();
         _session.SessionReset += (_, _) => OnSessionReset();
+        _aiConfig.Changed += async (_, _) => IsAiConfigured = await _aiConfig.IsConfiguredAsync();
         if (_layout is not null)
             _layout.LayoutChanged += (_, _) => { OnPropertyChanged(nameof(IsDesktopLayout)); OnPropertyChanged(nameof(IsMobileLayout)); };
         Refresh();

@@ -1,3 +1,4 @@
+using AIDispatchLoadPlanner.Helpers;
 using AIDispatchLoadPlanner.Services;
 using AIDispatchLoadPlanner.ViewModels;
 using AIDispatchLoadPlanner.Views.Approved;
@@ -11,17 +12,24 @@ namespace AIDispatchLoadPlanner.Views;
 public partial class AppHostPage : ContentPage
 {
     private readonly AppHostViewModel _viewModel;
+    private readonly AiEnvironmentImporter _environmentImporter;
 
-    public AppHostPage(AppHostViewModel viewModel, PackageIntakeView intake, DispatchPlanReviewView review, ApprovedDispatchPlanView approved)
+    public AppHostPage(AppHostViewModel viewModel, PackageIntakeView intake, DispatchPlanReviewView review, ApprovedDispatchPlanView approved,
+        AiEnvironmentImporter environmentImporter)
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
+        _environmentImporter = environmentImporter;
         IntakeHost.Content = intake;
         ReviewHost.Content = review;
         ApprovedHost.Content = approved;
     }
 
-    private async void OnLoaded(object? sender, EventArgs e) => await _viewModel.InitializeAsync();
+    private async void OnLoaded(object? sender, EventArgs e)
+    {
+        await _environmentImporter.ImportAsync();
+        await _viewModel.InitializeAsync();
+    }
 
     private void OnSizeChanged(object? sender, EventArgs e) => _viewModel.UpdateWidth(Width);
 

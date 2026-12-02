@@ -505,21 +505,30 @@ Setup; AI configuration; assumptions; controls used; supported platforms; build 
 
 ## 12. Acceptance checklist
 
-- [ ] 4 vehicles and 20 packages load from local data
-- [ ] Intake: search, filters, details, add, inline edit, delete confirmation work on desktop and mobile
-- [ ] No assignment exists before Generate
-- [ ] AI request contains only C#-approved vehicles per package (test-verified)
-- [ ] Invalid AI responses are rejected (test-verified: unknown ID, ineligible vehicle, missing package, duplicate package, pinned conflict, malformed JSON)
-- [ ] Failure keeps data and offers Retry; missing credentials state works
-- [ ] Page 2 opens only after C# validates the suggested plan
-- [ ] Reassignment lists eligible vehicles only; reorder recalculates ETAs and alerts
-- [ ] Capacity boundaries 80, 90, 100% behave per 4.3 (unit-tested)
-- [ ] Future-dispatch needs a reason; blocking issues and unassigned shipments prevent approval
-- [ ] Dispatcher changes are not overwritten by regeneration or alternative plan
-- [ ] Approve runs final validation and ignores duplicate submits
-- [ ] Manifest: read-only SfDataGrid, grouped by vehicle, search, sort, filter, selection, sticky header, expand and collapse, Export, Print
-- [ ] Mobile manifest: Shipment / Destination / Status, grouped, type badge on every row including Standard, rows 56 px or more, no horizontal scroll
-- [ ] Create New Plan resets the session and returns to Package Intake
-- [ ] Desktop dialogs and mobile bottom sheets share ViewModels
-- [ ] Light and dark themes; state = text + icon + colour
-- [ ] No secrets committed; README complete; Android and Windows validated; iOS and macOS build
+Status at the end of Phase 8. The key:
+
+- `[x]` proven by automated tests that run here.
+- `[~]` the logic is tested, but the screen has not been run on a device.
+- `[ ]` not verified.
+
+- [~] 4 vehicles and 20 packages load from local data (seed integrity tested; loading from the app package not run)
+- [~] Intake: search, filters, details, add, inline edit, delete confirmation work on desktop and mobile (ViewModels tested; views not run)
+- [x] No assignment exists before Generate
+- [x] AI request contains only C#-approved vehicles per package
+- [x] Invalid AI responses are rejected (unknown ID, ineligible vehicle, missing package, duplicate package, pinned conflict, malformed JSON, and more)
+- [~] Failure keeps data and offers Retry; missing credentials state works (ViewModels tested; panels not seen)
+- [x] Page 2 opens only after C# validates the suggested plan
+- [x] Reassignment lists eligible vehicles only; reorder recalculates ETAs and alerts
+- [x] Capacity boundaries 80, 90, 100% behave per 4.3
+- [x] Future-dispatch needs a reason; blocking issues and unassigned shipments prevent approval
+- [x] Dispatcher changes are not overwritten by regeneration or alternative plan
+- [x] Approve runs final validation and ignores duplicate submits
+- [~] Manifest: read-only SfDataGrid, grouped by vehicle, search, sort, filter, selection, sticky header, expand and collapse, Export, Print (rows, groups, search and export outcomes tested; the grid, export file and print not run)
+- [~] Mobile manifest: Shipment / Destination / Status, grouped, type badge on every row including Standard, rows 56 px or more, no horizontal scroll (data and column set built; layout not run)
+- [x] Create New Plan resets the session and returns to Package Intake
+- [~] Desktop dialogs and mobile bottom sheets share ViewModels (one modal service and one content view per ViewModel; hosts not run)
+- [~] Light and dark themes; state = text + icon + colour (every token exists in both themes, text and state colours meet WCAG AA, every state has text and an icon; screens not seen)
+- [x] No secrets committed (searched files and history; see security-review.md)
+- [x] README complete (spec section 11)
+- [ ] Android and Windows validated
+- [ ] iOS and macOS build

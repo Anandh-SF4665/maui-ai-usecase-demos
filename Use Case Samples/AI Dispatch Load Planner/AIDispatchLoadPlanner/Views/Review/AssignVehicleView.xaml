@@ -24,11 +24,11 @@
                                 <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
                             </DataTrigger>
                         </Border.Triggers>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type rev:AssignVehicleViewModel}}, x:DataType=rev:AssignVehicleViewModel, Path=SelectCommand}"
-                                                  CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-                        <VerticalStackLayout Spacing="4">
+                        <Grid>
+                            <Button BackgroundColor="Transparent" BorderWidth="0" Padding="0"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type rev:AssignVehicleViewModel}}, x:DataType=rev:AssignVehicleViewModel, Path=SelectCommand}"
+                                    CommandParameter="{Binding .}" SemanticProperties.Description="{Binding AutomationName}" />
+                        <VerticalStackLayout Spacing="4" InputTransparent="True">
                             <shared:VehicleChip VehicleName="{Binding TitleText}" ColorToken="{Binding ColorToken}" />
                             <HorizontalStackLayout Spacing="8">
                                 <shared:CapacityStateChip State="{Binding CapacityAfter}" />
@@ -39,6 +39,7 @@
                             <Label Text="{Binding TimingText}" FontSize="12" />
                             <shared:AlertRow Severity="Warning" Message="{Binding WarningText}" IsVisible="{Binding HasWarning}" />
                         </VerticalStackLayout>
+                        </Grid>
                     </Border>
                 </DataTemplate>
             </BindableLayout.ItemTemplate>

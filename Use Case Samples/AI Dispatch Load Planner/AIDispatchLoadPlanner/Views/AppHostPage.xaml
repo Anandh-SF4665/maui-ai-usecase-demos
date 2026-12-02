@@ -27,13 +27,13 @@
                                    SemanticProperties.Description="Workflow steps">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:StepItemViewModel">
-                        <HorizontalStackLayout Spacing="8" MinimumHeightRequest="44"
-                                               SemanticProperties.Description="{Binding AutomationName}">
-                            <HorizontalStackLayout.GestureRecognizers>
-                                <TapGestureRecognizer
+                        <Grid MinimumHeightRequest="44">
+                            <!-- A real button behind the content, so the step can be reached and used from the keyboard. -->
+                            <Button BackgroundColor="Transparent" BorderWidth="0" Padding="0"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AppHostViewModel}}, x:DataType=vm:AppHostViewModel, Path=GoToStepCommand}"
-                                    CommandParameter="{Binding .}" />
-                            </HorizontalStackLayout.GestureRecognizers>
+                                    CommandParameter="{Binding .}"
+                                    SemanticProperties.Description="{Binding AutomationName}" />
+                        <HorizontalStackLayout Spacing="8" InputTransparent="True" VerticalOptions="Center" Padding="2,0">
                             <Border WidthRequest="28" HeightRequest="28" StrokeThickness="0" StrokeShape="Ellipse"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceAltLight}, Dark={StaticResource SurfaceAltDark}}" VerticalOptions="Center">
                                 <Border.Triggers>
@@ -61,6 +61,7 @@
                             <Label Text="{Binding Title}" VerticalOptions="Center" FontFamily="OpenSansSemibold" FontSize="13"
                                    IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:AppHostViewModel}}, x:DataType=vm:AppHostViewModel, Path=IsDesktopLayout}" />
                         </HorizontalStackLayout>
+                        </Grid>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
             </HorizontalStackLayout>

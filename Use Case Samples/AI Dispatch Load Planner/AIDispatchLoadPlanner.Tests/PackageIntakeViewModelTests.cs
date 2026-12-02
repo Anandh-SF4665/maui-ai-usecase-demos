@@ -349,4 +349,17 @@ public class PackageIntakeViewModelTests
         Assert.False(f.Vm.HasError);
         Assert.Equal("", dialog.ApiKey);
     }
+
+    [Fact]
+    public async Task CredentialsArrivingLater_ClearTheBanner_WithoutReopeningThePage()
+    {
+        var f = new IntakeFixture(configured: false);
+        await f.Vm.LoadAsync();
+        Assert.False(f.Vm.IsAiConfigured);
+
+        Assert.True((await f.Config.SaveAsync("https://example.test/openai/v1", "key", "dep")).IsSuccess);
+        for (var i = 0; i < 50 && !f.Vm.IsAiConfigured; i++) await Task.Delay(10);
+
+        Assert.True(f.Vm.IsAiConfigured);
+    }
 }

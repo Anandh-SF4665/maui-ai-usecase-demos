@@ -88,4 +88,20 @@ public class AiConfigurationServiceTests
         Svc().Clear();
         Assert.False(await Svc().IsConfiguredAsync());
     }
+
+    [Fact]
+    public async Task Changed_IsRaised_OnSaveAndClear_ButNotOnAFailedSave()
+    {
+        var store = new InMemorySecretStore();
+        var config = new AiConfigurationService(store);
+        var raised = 0;
+        config.Changed += (_, _) => raised++;
+
+        Assert.False((await config.SaveAsync("http://example.test", "key", "dep")).IsSuccess);
+        Assert.Equal(0, raised);
+        Assert.True((await config.SaveAsync("https://example.test/openai/v1", "key", "dep")).IsSuccess);
+        Assert.Equal(1, raised);
+        config.Clear();
+        Assert.Equal(2, raised);
+    }
 }

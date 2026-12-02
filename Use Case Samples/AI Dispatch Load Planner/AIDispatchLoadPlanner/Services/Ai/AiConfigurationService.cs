@@ -19,6 +19,9 @@ public sealed class AiConfigurationService
 
     public AiConfigurationService(ISecretStore store) => _store = store;
 
+    /// <summary>Raised after the stored configuration changed (saved, cleared or imported).</summary>
+    public event EventHandler? Changed;
+
     /// <summary>The stored configuration, or null when any part is missing. Never throws.</summary>
     public async Task<AiConfiguration?> GetAsync()
     {
@@ -54,6 +57,7 @@ public sealed class AiConfigurationService
             await _store.SetAsync(EndpointKey, cleanEndpoint);
             await _store.SetAsync(ApiKeyKey, apiKey!.Trim());
             await _store.SetAsync(DeploymentKey, deployment!.Trim());
+            Changed?.Invoke(this, EventArgs.Empty);
             return Result.Success();
         }
         catch (Exception)
@@ -67,6 +71,7 @@ public sealed class AiConfigurationService
         _store.Remove(EndpointKey);
         _store.Remove(ApiKeyKey);
         _store.Remove(DeploymentKey);
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
