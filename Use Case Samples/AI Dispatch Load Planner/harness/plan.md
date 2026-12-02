@@ -99,3 +99,14 @@ What was verified by compiling against Syncfusion 35.2.15 (no device was availab
 
 Still to check on a device (T-060 acceptance): grouping, expand/collapse, sticky headers, the filter row and selection on Android and Windows; that exporting from a hidden grid works; the 56 dp rows and absence of horizontal scrolling on a phone; dark-mode header colours.
 
+## Phase 7 findings (platform builds)
+
+Android was built for real on a Linux machine. These steps worked, and the first two are not obvious:
+
+1. `dotnet workload install maui-android` hung twice at the same pack when it also checked for manifest updates. `dotnet workload install maui-android --skip-manifest-update` finished, in about 25 minutes, because the Android packs are large. Run it detached and do not put a short timeout on it.
+2. `dotnet build -t:InstallAndroidDependencies` fails with a null reference when the SDK folder is empty. Install the command-line tools from Google, accept the licenses, then install `platform-tools`, `platforms;android-36` and `build-tools;36.0.0` with `sdkmanager`.
+3. A JDK 21 is required (Microsoft Build of OpenJDK works).
+4. Then `dotnet build -f net10.0-android -p:AndroidSdkDirectory=<sdk> -p:JavaSdkDirectory=<jdk>` builds in about three minutes with 0 warnings and 0 errors. It writes a signed Debug APK that contains `assets/dispatch-seed.json` and the fonts.
+
+Not possible here: Windows, iOS and Mac Catalyst builds (they need Windows or macOS), and running the app (no emulator or device).
+

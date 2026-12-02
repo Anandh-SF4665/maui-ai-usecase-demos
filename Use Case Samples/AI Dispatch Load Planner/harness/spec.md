@@ -530,5 +530,6 @@ Status at the end of Phase 8. The key:
 - [~] Light and dark themes; state = text + icon + colour (every token exists in both themes, text and state colours meet WCAG AA, every state has text and an icon; screens not seen)
 - [x] No secrets committed (searched files and history; see security-review.md)
 - [x] README complete (spec section 11)
-- [ ] Android and Windows validated
+- [~] Android: the Debug build succeeds with 0 warnings and packages an APK; not run on a device
+- [ ] Windows built and validated
 - [ ] iOS and macOS build

@@ -105,8 +105,8 @@ These figures are invented for the demo. Change them in the JSON file and the te
 
 | Platform | Intended status |
 |---|---|
-| Android | Primary target. |
-| Windows | Primary target. |
+| Android | Primary target. The Debug build compiles and packages an APK. Not run on a device. |
+| Windows | Primary target. Not built or run yet. |
 | iOS | Should build. Not tested. |
 | macOS (Mac Catalyst) | Should build. Not tested. |
 
@@ -207,12 +207,15 @@ The code in `Models/`, `Services/` and most of `ViewModels/` has no MAUI depende
 What has been checked:
 
 - 366 unit and ViewModel tests pass. They cover eligibility, capacity boundaries, timing, the plan state machine, approval rules, every AI rejection reason, every AI failure kind, all dispatcher actions, the manifest and the export outcomes.
-- The app code and all XAML compile against the Syncfusion 35.2.15 packages in a plain `net10.0` build.
+- The Android target builds in Debug with 0 errors and 0 warnings and produces a signed APK. The APK contains `dispatch-seed.json` and the three fonts.
+- The app code and all XAML also compile against the Syncfusion 35.2.15 packages in a plain `net10.0` build.
+- A vulnerability audit of the NuGet packages found nothing.
 - Static checks confirm that every color token exists in light and dark themes and that text colors meet WCAG AA contrast.
 
 What has not been checked, and needs a person with the right machine:
 
-- Building and running on Android, Windows, iOS and Mac Catalyst.
+- Running the app on an Android device or emulator.
+- Building and running on Windows, iOS and Mac Catalyst.
 - How each screen looks and behaves on a device: list and grid layout, scrolling, the dialog and the sheet, dark mode, touch targets.
 - Export and print on a real device.
 - Whether the finished screens match the Stitch design. The design page could not be read automatically, so the UI follows the written spec.
