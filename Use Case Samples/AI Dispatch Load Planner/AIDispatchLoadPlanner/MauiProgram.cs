@@ -2,9 +2,11 @@ using AIDispatchLoadPlanner.Helpers;
 using AIDispatchLoadPlanner.Services;
 using AIDispatchLoadPlanner.Services.Ai;
 using AIDispatchLoadPlanner.ViewModels;
+using AIDispatchLoadPlanner.ViewModels.Approved;
 using AIDispatchLoadPlanner.ViewModels.Intake;
 using AIDispatchLoadPlanner.ViewModels.Review;
 using AIDispatchLoadPlanner.Views;
+using AIDispatchLoadPlanner.Views.Approved;
 using AIDispatchLoadPlanner.Views.Intake;
 using AIDispatchLoadPlanner.Views.Review;
 using Microsoft.Extensions.Logging;
@@ -52,6 +54,11 @@ public static class MauiProgram
         builder.Services.AddSingleton<PackageIntakeView>();
         builder.Services.AddSingleton<DispatchPlanReviewViewModel>();
         builder.Services.AddSingleton<DispatchPlanReviewView>();
+        builder.Services.AddSingleton<ManifestExportService>();
+        builder.Services.AddSingleton<IManifestExporter>(sp => sp.GetRequiredService<ManifestExportService>());
+        builder.Services.AddSingleton<ApprovedDispatchPlanViewModel>();
+        builder.Services.AddSingleton<ApprovedDispatchPlanView>();
+
         builder.Services.AddSingleton<AppHostViewModel>();
         builder.Services.AddSingleton<AppHostPage>();
 
@@ -60,6 +67,7 @@ public static class MauiProgram
         ModalViewFactory.Register<PackageEditorViewModel, PackageEditorView>();
         ModalViewFactory.Register<VehicleEditorViewModel, VehicleEditorView>();
         ModalViewFactory.Register<ConfigureAiViewModel, ConfigureAiView>();
+        ModalViewFactory.Register<ConfirmationViewModel, ConfirmationView>();
         ModalViewFactory.Register<ShipmentDetailsViewModel, ShipmentDetailsView>();
         ModalViewFactory.Register<AssignVehicleViewModel, AssignVehicleView>();
         ModalViewFactory.Register<DeferShipmentViewModel, DeferShipmentView>();

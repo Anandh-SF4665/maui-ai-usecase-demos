@@ -31,6 +31,9 @@ public sealed class DispatchSessionService
     public DispatchPlan? Plan => Session.Plan;
     public event EventHandler? Changed;
 
+    /// <summary>Raised by <see cref="Reset"/>, so screens can drop their own filters and transient state.</summary>
+    public event EventHandler? SessionReset;
+
     public void Initialize(SeedData seed)
     {
         _seed = seed;
@@ -48,6 +51,7 @@ public sealed class DispatchSessionService
     {
         _deferredFrom.Clear();
         Session = _seed is null ? new DispatchSession() : CreateSession(_seed);
+        SessionReset?.Invoke(this, EventArgs.Empty);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

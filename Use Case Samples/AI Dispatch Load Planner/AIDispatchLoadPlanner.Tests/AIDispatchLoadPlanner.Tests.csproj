@@ -27,6 +27,7 @@
 		<Compile Include="..\AIDispatchLoadPlanner\Services\**\*.cs" Link="Linked\Services\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\AIDispatchLoadPlanner\ViewModels\Intake\**\*.cs" Link="Linked\ViewModels\Intake\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\AIDispatchLoadPlanner\ViewModels\Review\**\*.cs" Link="Linked\ViewModels\Review\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\AIDispatchLoadPlanner\ViewModels\Approved\**\*.cs" Link="Linked\ViewModels\Approved\%(RecursiveDir)%(Filename)%(Extension)" />
 		<None Include="..\AIDispatchLoadPlanner\Resources\Raw\dispatch-seed.json" Link="dispatch-seed.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 

@@ -41,6 +41,7 @@ public sealed partial class PackageIntakeViewModel : ObservableObject
         _modal = modal;
         TypeLabels = new[] { AllTypes }.Concat(Enum.GetValues<PackageType>().Select(t => StatePresentation.ForPackageType(t).Text)).ToList();
         _session.Changed += (_, _) => Refresh();
+        _session.SessionReset += (_, _) => OnSessionReset();
         if (_layout is not null)
             _layout.LayoutChanged += (_, _) => { OnPropertyChanged(nameof(IsDesktopLayout)); OnPropertyChanged(nameof(IsMobileLayout)); };
         Refresh();
@@ -78,6 +79,15 @@ public sealed partial class PackageIntakeViewModel : ObservableObject
     partial void OnSelectedTypeIndexChanged(int value) => Refresh();
     partial void OnPackageSearchTextChanged(string value) => Refresh();
     partial void OnVehicleSearchTextChanged(string value) => Refresh();
+
+    /// <summary>Create New Plan: nothing from the previous session may remain on screen.</summary>
+    private void OnSessionReset()
+    {
+        _cts?.Cancel();
+        ClearFilters();
+        SelectedTabIndex = 0;
+        ClearError();
+    }
 
     [RelayCommand]
     private void ClearFilters()

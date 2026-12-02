@@ -69,7 +69,7 @@
             <BoxView Grid.Row="3" HeightRequest="1" Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
         </Grid>
 
-        <!-- Page region. Page 3 is a placeholder until Phase 6. -->
+        <!-- Page region: one host per workflow page. -->
         <Grid Grid.Row="1">
             <shared:ShimmerPlaceholder IsActive="{Binding IsLoading}" />
 
@@ -85,14 +85,8 @@
             <!-- Page 2 (built in Phase 5), created through DI like Page 1. -->
             <ContentView x:Name="ReviewHost" IsVisible="{Binding ShowReview}" />
 
-            <!-- Page 3 is built in Phase 6. -->
-            <ScrollView IsVisible="{Binding ShowApprovedPlaceholder}">
-                <VerticalStackLayout Padding="16" MaximumWidthRequest="1100">
-                    <Border Style="{StaticResource Card}">
-                        <Label Text="Approved Dispatch Plan is built in Phase 6." />
-                    </Border>
-                </VerticalStackLayout>
-            </ScrollView>
+            <!-- Page 3 (built in Phase 6), created through DI like the other pages. -->
+            <ContentView x:Name="ApprovedHost" IsVisible="{Binding ShowApproved}" />
         </Grid>
 
         <!-- Desktop: centered dialog. -->

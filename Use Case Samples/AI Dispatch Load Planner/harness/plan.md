@@ -81,7 +81,21 @@ P1 and P3 may run in parallel after P0. P4 needs P1, P2, P3. P5 needs P4's sessi
 |---|---|---|---|
 | 1 | Does the Stitch design differ from spec section 5 (see checklist 5.9)? | Phase 3 | Follow spec section 5 |
 | 2 | AI provider: Azure OpenAI only, or also generic OpenAI-compatible? | Phase 2 | OpenAI-compatible client, Azure default |
-| 3 | Export format: XLSX only, or XLSX and PDF? Print route per platform | Phase 6 | XLSX export; PDF used for print |
+| 3 | Export format: XLSX only, or XLSX and PDF? Print route per platform | Phase 6 | **Resolved:** XLSX export; PDF used for print. Android and iOS hand the file to the share sheet; Windows opens it in the default viewer so the user can save or print |
 | 4 | Pin Syncfusion package versions or `*` like sibling samples? | Phase 0 | Pin to current stable |
 | 5 | Show planning date as today or fixed demo date? | Phase 4 | Fixed demo date for reproducible ETAs |
 | 6 | Exact Stitch colour tokens and typography | Phase 3 | Spec 5.1 semantic palette |
+
+## Phase 6 spike findings (SfDataGrid)
+
+What was verified by compiling against Syncfusion 35.2.15 (no device was available, so run-time behaviour is **not** verified):
+
+- The grid property names differ from what the docs summary suggested: `AutoGenerateColumnsMode="None"` (not `AutoGenerateColumns`) and `SortingMode="Single"` (not `AllowSorting`). Filtering uses `AllowFiltering` with `FilterRowPosition="FixedTop"`; groups use `GroupColumnDescriptions` and `AllowGroupExpandCollapse`.
+- Grouping needs a column to group on, so `AssignedVehicle` is a hidden column (`Visible="False"`) and the group key is a readable string (vehicle, shipment count, capacity state).
+- A numeric column with `Format="0;;"` shows nothing for zero, which is used for the Stop column of future-dispatch rows. ETA and deadline are `DateTime?` columns with `Format="h:mm tt"` so they sort by time.
+- Template columns (type badge) export through their `MappingName`, so the type text appears in the workbook and PDF.
+- Export uses `DataGridExcelExportingController` and `DataGridPdfExportingController` with `CanExportGroups = true`. The desktop grid is always the export source so mobile exports every column; it stays in the page but hidden on mobile.
+- The group header is a plain text row. Vehicle colour cannot be applied to it without a custom style, so colour is not shown on group headers; the vehicle name, count and capacity state are.
+
+Still to check on a device (T-060 acceptance): grouping, expand/collapse, sticky headers, the filter row and selection on Android and Windows; that exporting from a hidden grid works; the 56 dp rows and absence of horizontal scrolling on a phone; dark-mode header colours.
+
