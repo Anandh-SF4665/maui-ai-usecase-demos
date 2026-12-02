@@ -2,7 +2,9 @@ using AIDispatchLoadPlanner.Helpers;
 using AIDispatchLoadPlanner.Services;
 using AIDispatchLoadPlanner.Services.Ai;
 using AIDispatchLoadPlanner.ViewModels;
+using AIDispatchLoadPlanner.ViewModels.Intake;
 using AIDispatchLoadPlanner.Views;
+using AIDispatchLoadPlanner.Views.Intake;
 using Microsoft.Extensions.Logging;
 using Syncfusion.Maui.Core.Hosting;
 
@@ -44,10 +46,16 @@ public static class MauiProgram
         builder.Services.AddSingleton<IChatCompletionClient, AzureOpenAIChatClient>();
         builder.Services.AddSingleton<DispatchPlanningService>();
 
+        builder.Services.AddSingleton<PackageIntakeViewModel>();
+        builder.Services.AddSingleton<PackageIntakeView>();
         builder.Services.AddSingleton<AppHostViewModel>();
         builder.Services.AddSingleton<AppHostPage>();
 
-        ModalViewFactory.Register<ModalPreviewViewModel, ModalPreviewView>();
+
+        // Modal content: the same view is shown in the desktop dialog and the mobile bottom sheet.
+        ModalViewFactory.Register<PackageEditorViewModel, PackageEditorView>();
+        ModalViewFactory.Register<VehicleEditorViewModel, VehicleEditorView>();
+        ModalViewFactory.Register<ConfigureAiViewModel, ConfigureAiView>();
 
 #if DEBUG
         builder.Logging.AddDebug();

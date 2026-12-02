@@ -69,7 +69,7 @@
             <BoxView Grid.Row="3" HeightRequest="1" Color="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
         </Grid>
 
-        <!-- Page region. Pages 1-3 are built in later phases; these placeholders carry the Phase 3 previews. -->
+        <!-- Page region. Pages 2 and 3 are placeholders until Phases 5 and 6. -->
         <Grid Grid.Row="1">
             <shared:ShimmerPlaceholder IsActive="{Binding IsLoading}" />
 
@@ -79,53 +79,14 @@
                                      Message="{Binding LoadError}"
                                      ActionText="Retry" ActionCommand="{Binding InitializeCommand}" />
 
-            <ScrollView IsVisible="{Binding IsReady}">
-                <VerticalStackLayout Padding="16" Spacing="16" MaximumWidthRequest="1100">
-                    <Border Style="{StaticResource Card}" IsVisible="{Binding IsIntakeVisible}">
-                        <VerticalStackLayout Spacing="14">
-                            <Label Text="Package Intake" Style="{StaticResource TitleLabel}" />
-                            <Label Text="Phase 3 foundation preview. The intake page is built in Phase 4."
-                                   Style="{StaticResource SecondaryLabel}" FontSize="14" />
+            <!-- Page 1 (built in Phase 4). The view is created through DI and set in code-behind. -->
+            <ContentView x:Name="IntakeHost" IsVisible="{Binding ShowIntake}" />
 
-                            <Label Text="Capacity states" FontFamily="OpenSansSemibold" />
-                            <FlexLayout Wrap="Wrap" AlignItems="Start">
-                                <shared:CapacityStateChip State="Normal" Margin="0,0,8,8" />
-                                <shared:CapacityStateChip State="NearCapacity" Margin="0,0,8,8" />
-                                <shared:CapacityStateChip State="Review" Margin="0,0,8,8" />
-                                <shared:CapacityStateChip State="Blocked" Margin="0,0,8,8" />
-                            </FlexLayout>
-
-                            <Label Text="Package types" FontFamily="OpenSansSemibold" />
-                            <FlexLayout Wrap="Wrap" AlignItems="Start">
-                                <shared:TypeBadge PackageType="Standard" Margin="0,0,8,8" />
-                                <shared:TypeBadge PackageType="Express" Margin="0,0,8,8" />
-                                <shared:TypeBadge PackageType="Fragile" Margin="0,0,8,8" />
-                                <shared:TypeBadge PackageType="Heavy" Margin="0,0,8,8" />
-                                <shared:TypeBadge PackageType="Refrigerated" Margin="0,0,8,8" />
-                            </FlexLayout>
-
-                            <Label Text="Vehicles" FontFamily="OpenSansSemibold" />
-                            <FlexLayout Wrap="Wrap" AlignItems="Start">
-                                <shared:VehicleChip VehicleName="Cargo Van 1" ColorToken="Blue" Margin="0,0,8,8" />
-                                <shared:VehicleChip VehicleName="Reefer Van 2" ColorToken="Teal" Margin="0,0,8,8" />
-                                <shared:VehicleChip VehicleName="Heavy Truck 3" ColorToken="Orange" Margin="0,0,8,8" />
-                                <shared:VehicleChip VehicleName="Flex Van 4" ColorToken="Purple" Margin="0,0,8,8" />
-                            </FlexLayout>
-
-                            <Label Text="Alerts" FontFamily="OpenSansSemibold" />
-                            <shared:AlertRow Severity="Info" Message="Information from C# appears like this." />
-                            <shared:AlertRow Severity="Warning" Message="Warnings do not block approval." />
-                            <shared:AlertRow Severity="Blocking" Message="Blocking issues prevent approval." />
-
-                            <Button Text="Preview dialog / bottom sheet" Style="{StaticResource PrimaryButton}"
-                                    HorizontalOptions="Start" Command="{Binding ShowModalPreviewCommand}" />
-                        </VerticalStackLayout>
-                    </Border>
-
+            <ScrollView IsVisible="{Binding ShowOtherPages}">
+                <VerticalStackLayout Padding="16" MaximumWidthRequest="1100">
                     <Border Style="{StaticResource Card}" IsVisible="{Binding IsReviewVisible}">
                         <Label Text="Dispatch Plan Review is built in Phase 5." />
                     </Border>
-
                     <Border Style="{StaticResource Card}" IsVisible="{Binding IsApprovedVisible}">
                         <Label Text="Approved Dispatch Plan is built in Phase 6." />
                     </Border>

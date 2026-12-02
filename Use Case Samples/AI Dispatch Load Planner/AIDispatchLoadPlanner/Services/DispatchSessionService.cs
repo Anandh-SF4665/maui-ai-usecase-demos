@@ -11,13 +11,17 @@ public sealed class DispatchSessionService
     private readonly PlanValidationService _validation;
     private readonly EligibilityValidationService _eligibility;
     private readonly TimeProvider _time;
+    private readonly IDispatchDataService _data;
     private SeedData? _seed;
 
-    public DispatchSessionService(PlanValidationService validation, EligibilityValidationService eligibility, TimeProvider? time = null)
+    public DispatchSessionService(
+        PlanValidationService validation, EligibilityValidationService eligibility,
+        TimeProvider? time = null, IDispatchDataService? data = null)
     {
         _validation = validation;
         _eligibility = eligibility;
         _time = time ?? TimeProvider.System;
+        _data = data ?? new DispatchDataService();
     }
 
     public DispatchSession Session { get; private set; } = new();
@@ -30,6 +34,11 @@ public sealed class DispatchSessionService
         Session = CreateSession(seed);
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    public const string InputsLockedMessage = "A plan already exists. Use Create New Plan to change packages or vehicles.";
+
+    /// <summary>Packages and vehicles can only be edited before a plan exists; the plan is session-owned.</summary>
+    public bool InputsLocked => Plan is not null;
 
     /// <summary>Discards the plan, pinned changes, filters and any edits, restoring the seed data.</summary>
     public void Reset()
@@ -174,6 +183,86 @@ public sealed class DispatchSessionService
         foreach (var a in Session.Plan!.Assignments.Where(a => a.IsPinned))
             Session.Pinned[a.PackageId] = a;
     }
+
+    // ----- Package and vehicle inputs (Package Intake) -----
+
+    public Result AddPackage(Package package)
+    {
+        if (InputsLocked) return Result.Failure(InputsLockedMessage);
+        var check = _data.ValidatePackage(package, Session.Packages, Session.Routes, isNew: true);
+        if (!check.IsSuccess) return check;
+        Session.Packages.Add(package);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return Result.Success();
+    }
+
+    public Result UpdatePackage(Package package)
+    {
+        if (InputsLocked) return Result.Failure(InputsLockedMessage);
+        var index = Session.Packages.FindIndex(p => p.Id == package.Id);
+        if (index < 0) return Result.Failure($"Package {package.Id} does not exist.");
+        var check = _data.ValidatePackage(package, Session.Packages, Session.Routes, isNew: false);
+        if (!check.IsSuccess) return check;
+        Session.Packages[index] = package;
+        Changed?.Invoke(this, EventArgs.Empty);
+        return Result.Success();
+    }
+
+    public Result RemovePackage(string packageId)
+    {
+        if (InputsLocked) return Result.Failure(InputsLockedMessage);
+        if (Session.Packages.RemoveAll(p => p.Id == packageId) == 0) return Result.Failure($"Package {packageId} does not exist.");
+        Changed?.Invoke(this, EventArgs.Empty);
+        return Result.Success();
+    }
+
+    public Result AddVehicle(Vehicle vehicle)
+    {
+        if (InputsLocked) return Result.Failure(InputsLockedMessage);
+        var check = _data.ValidateVehicle(vehicle, Session.Vehicles, Session.Routes, isNew: true);
+        if (!check.IsSuccess) return check;
+        Session.Vehicles.Add(vehicle);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return Result.Success();
+    }
+
+    public Result UpdateVehicle(Vehicle vehicle)
+    {
+        if (InputsLocked) return Result.Failure(InputsLockedMessage);
+        var index = Session.Vehicles.FindIndex(v => v.Id == vehicle.Id);
+        if (index < 0) return Result.Failure($"Vehicle {vehicle.Id} does not exist.");
+        var check = _data.ValidateVehicle(vehicle, Session.Vehicles, Session.Routes, isNew: false);
+        if (!check.IsSuccess) return check;
+        Session.Vehicles[index] = vehicle;
+        Changed?.Invoke(this, EventArgs.Empty);
+        return Result.Success();
+    }
+
+    /// <summary>Removes a vehicle. Package eligibility is re-evaluated by whoever reads the session next.</summary>
+    public Result RemoveVehicle(string vehicleId)
+    {
+        if (InputsLocked) return Result.Failure(InputsLockedMessage);
+        if (Session.Vehicles.RemoveAll(v => v.Id == vehicleId) == 0) return Result.Failure($"Vehicle {vehicleId} does not exist.");
+        Changed?.Invoke(this, EventArgs.Empty);
+        return Result.Success();
+    }
+
+    /// <summary>The next free id in the PKG-#### format.</summary>
+    public string NextPackageId() => "PKG-" + (MaxSuffix(Session.Packages.Select(p => p.Id), "PKG-", 1000) + 1);
+
+    /// <summary>The next free id in the VH-## format.</summary>
+    public string NextVehicleId() => "VH-" + (MaxSuffix(Session.Vehicles.Select(v => v.Id), "VH-", 0) + 1).ToString("00");
+
+    /// <summary>The first vehicle colour token not yet used; Neutral once all are taken.</summary>
+    public string NextVehicleColor() =>
+        VehicleColorTokens.FirstOrDefault(c => Session.Vehicles.All(v => !string.Equals(v.Color, c, StringComparison.OrdinalIgnoreCase)))
+        ?? "Neutral";
+
+    public static readonly IReadOnlyList<string> VehicleColorTokens = new[] { "Blue", "Teal", "Orange", "Purple", "Neutral" };
+
+    private static int MaxSuffix(IEnumerable<string> ids, string prefix, int floor) =>
+        ids.Select(id => id.StartsWith(prefix, StringComparison.Ordinal) && int.TryParse(id[prefix.Length..], out var n) ? n : 0)
+           .Append(floor).Max();
 
     private static DispatchSession CreateSession(SeedData seed) => new()
     {

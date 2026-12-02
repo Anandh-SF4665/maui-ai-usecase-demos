@@ -12,6 +12,7 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
 		<PackageReference Include="xunit" Version="2.*" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
 		<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="*" />
 	</ItemGroup>
@@ -24,6 +25,7 @@
 	<ItemGroup>
 		<Compile Include="..\AIDispatchLoadPlanner\Models\**\*.cs" Link="Linked\Models\%(RecursiveDir)%(Filename)%(Extension)" />
 		<Compile Include="..\AIDispatchLoadPlanner\Services\**\*.cs" Link="Linked\Services\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\AIDispatchLoadPlanner\ViewModels\Intake\**\*.cs" Link="Linked\ViewModels\Intake\%(RecursiveDir)%(Filename)%(Extension)" />
 		<None Include="..\AIDispatchLoadPlanner\Resources\Raw\dispatch-seed.json" Link="dispatch-seed.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 

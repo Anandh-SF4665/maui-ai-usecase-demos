@@ -19,7 +19,7 @@
             <ContentView x:Name="BodyHost" Padding="16,0,16,16" />
         </ScrollView>
 
-        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12" Padding="16,12"
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12" Padding="16,12" IsVisible="{Binding HasModalFooter}"
               BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
             <Button Text="{Binding ModalSecondaryText}" Style="{StaticResource SecondaryButton}"
                     IsVisible="{Binding HasModalSecondary}" Command="{Binding ModalSecondaryCommand}" />

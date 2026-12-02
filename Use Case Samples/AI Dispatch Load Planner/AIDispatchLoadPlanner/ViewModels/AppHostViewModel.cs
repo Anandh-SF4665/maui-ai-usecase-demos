@@ -58,6 +58,8 @@ public sealed partial class AppHostViewModel : ObservableObject
     public bool IsIntakeVisible => _navigation.CurrentStep == AppStep.PackageIntake;
     public bool IsReviewVisible => _navigation.CurrentStep == AppStep.DispatchPlanReview;
     public bool IsApprovedVisible => _navigation.CurrentStep == AppStep.ApprovedDispatchPlan;
+    public bool ShowIntake => IsReady && IsIntakeVisible;
+    public bool ShowOtherPages => IsReady && !IsIntakeVisible;
 
     public string MobileStepText
     {
@@ -69,11 +71,11 @@ public sealed partial class AppHostViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(IsReady))]
+    [NotifyPropertyChangedFor(nameof(HasLoadError), nameof(IsReady), nameof(ShowIntake), nameof(ShowOtherPages))]
     private string? _loadError;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsReady))]
+    [NotifyPropertyChangedFor(nameof(IsReady), nameof(ShowIntake), nameof(ShowOtherPages))]
     private bool _isLoading = true;
 
     public bool HasLoadError => !string.IsNullOrEmpty(LoadError);
@@ -89,6 +91,7 @@ public sealed partial class AppHostViewModel : ObservableObject
 
     public bool HasModalPrimary => !string.IsNullOrEmpty(ModalPrimaryText);
     public bool HasModalSecondary => !string.IsNullOrEmpty(ModalSecondaryText);
+    public bool HasModalFooter => HasModalPrimary || HasModalSecondary;
 
     public void UpdateWidth(double width) => _layout.UpdateWidth(width);
 
@@ -122,16 +125,6 @@ public sealed partial class AppHostViewModel : ObservableObject
         if (step is not null) _navigation.NavigateTo(step.Step);
     }
 
-    [RelayCommand]
-    private Task ShowModalPreviewAsync() =>
-        _modal.ShowAsync(new ModalRequest
-        {
-            Title = "Modal preview",
-            Content = new ModalPreviewViewModel(),
-            PrimaryText = "Done",
-            SecondaryText = "Cancel"
-        });
-
     [RelayCommand] private void ModalPrimary() => _modal.Close(ModalOutcome.Primary, ModalContent);
     [RelayCommand] private void ModalSecondary() => _modal.Close(ModalOutcome.Secondary);
     [RelayCommand] public void DismissModal() => _modal.Close(ModalOutcome.Dismissed);
@@ -157,6 +150,8 @@ public sealed partial class AppHostViewModel : ObservableObject
         OnPropertyChanged(nameof(IsIntakeVisible));
         OnPropertyChanged(nameof(IsReviewVisible));
         OnPropertyChanged(nameof(IsApprovedVisible));
+        OnPropertyChanged(nameof(ShowIntake));
+        OnPropertyChanged(nameof(ShowOtherPages));
         OnPropertyChanged(nameof(MobileStepText));
     }
 
@@ -171,5 +166,6 @@ public sealed partial class AppHostViewModel : ObservableObject
         IsSheetOpen = _modal.Presentation == ModalPresentation.BottomSheet;
         OnPropertyChanged(nameof(HasModalPrimary));
         OnPropertyChanged(nameof(HasModalSecondary));
+        OnPropertyChanged(nameof(HasModalFooter));
     }
 }
