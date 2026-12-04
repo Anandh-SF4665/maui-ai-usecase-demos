@@ -132,12 +132,21 @@
                     </Grid>
                     <Button Text="Cancel reordering" Style="{StaticResource SecondaryButton}" Command="{Binding CancelReorderCommand}" IsVisible="{Binding IsReorderMode}" />
 
-                    <shared:CollapsibleSection Title="{Binding AttentionHeader}" IsExpanded="True" IsVisible="{Binding HasAttention}">
+                    <Border IsVisible="{Binding HasAttention}">
+                        <VerticalStackLayout
+                            BindableLayout.ItemsSource="{Binding Attention}"
+                            BindableLayout.ItemTemplate="{StaticResource AttentionTemplate}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding HasAttention}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding FutureDispatch}" BindableLayout.ItemTemplate="{StaticResource FutureTemplate}" />
+                    </Border>
+                    <!--<shared:CollapsibleSection Title="{Binding AttentionHeader}" IsExpanded="True" IsVisible="{Binding HasAttention}">
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attention}" BindableLayout.ItemTemplate="{StaticResource AttentionTemplate}" />
                     </shared:CollapsibleSection>
                     <shared:CollapsibleSection Title="{Binding FutureHeader}" IsVisible="{Binding HasFuture}">
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding FutureDispatch}" BindableLayout.ItemTemplate="{StaticResource FutureTemplate}" />
-                    </shared:CollapsibleSection>
+                    </shared:CollapsibleSection>-->
                 </VerticalStackLayout>
             </ScrollView>
 

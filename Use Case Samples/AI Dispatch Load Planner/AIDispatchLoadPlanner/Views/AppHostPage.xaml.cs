@@ -14,12 +14,18 @@ public partial class AppHostPage : ContentPage
     private readonly AppHostViewModel _viewModel;
     private readonly AiEnvironmentImporter _environmentImporter;
 
-    public AppHostPage(AppHostViewModel viewModel, PackageIntakeView intake, DispatchPlanReviewView review, ApprovedDispatchPlanView approved,
-        AiEnvironmentImporter environmentImporter)
+    public AppHostPage(
+     AppHostViewModel viewModel,
+     PackageIntakeView intake,
+     DispatchPlanReviewView review,
+     ApprovedDispatchPlanView approved,
+     AiEnvironmentImporter environmentImporter)
     {
         InitializeComponent();
+
         BindingContext = _viewModel = viewModel;
         _environmentImporter = environmentImporter;
+
         IntakeHost.Content = intake;
         ReviewHost.Content = review;
         ApprovedHost.Content = approved;

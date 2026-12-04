@@ -1,4 +1,11 @@
+using AIDispatchLoadPlanner.Helpers;
+using AIDispatchLoadPlanner.Services;
+using AIDispatchLoadPlanner.ViewModels;
+using AIDispatchLoadPlanner.ViewModels.Approved;
 using AIDispatchLoadPlanner.Views;
+using AIDispatchLoadPlanner.Views.Approved;
+using AIDispatchLoadPlanner.Views.Intake;
+using AIDispatchLoadPlanner.Views.Review;
 
 namespace AIDispatchLoadPlanner;
 
@@ -14,6 +21,18 @@ public partial class App : Application
         _services = services;
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) =>
-        new(_services.GetRequiredService<AppHostPage>()) { Title = "AI Dispatch Load Planner" };
+    // protected override Window CreateWindow(IActivationState? activationState) => new(new AppShell());
+
+    //protected override Window CreateWindow(IActivationState? activationState) =>
+    //    new(_services.GetRequiredService<AppHostPage>()) { Title = "AI Dispatch Load Planner" };
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        return new Window(
+            _services.GetRequiredService<AppHostPage>())
+        {
+            Title = "AI Dispatch Load Planner"
+        };
+    }
 }
+

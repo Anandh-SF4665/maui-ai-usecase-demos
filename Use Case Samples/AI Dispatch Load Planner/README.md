@@ -105,8 +105,8 @@ These figures are invented for the demo. Change them in the JSON file and the te
 
 | Platform | Intended status |
 |---|---|
-| Android | Primary target. The Debug build compiles and packages an APK. Not run on a device. |
-| Windows | Primary target. Not built or run yet. |
+| Android | Primary target. A Debug APK was produced in earlier verification; the current Windows Android workload fails during AAPT2 resource compilation. |
+| Windows | Primary target. Release build and framework-dependent publish succeed. Not run on a device. |
 | iOS | Should build. Not tested. |
 | macOS (Mac Catalyst) | Should build. Not tested. |
 
@@ -117,7 +117,7 @@ See [Verification status](#verification-status) for what has and has not been ch
 - .NET 10 SDK.
 - The .NET MAUI workload: `dotnet workload install maui`.
 - For Android: the Android SDK and a JDK. Visual Studio installs them. From the command line run `dotnet build -t:InstallAndroidDependencies -f net10.0-android -p:AcceptAndroidSDKLicenses=True`.
-- For Windows: Windows 10 version 1809 or later and the Windows App SDK (bundled with the app).
+- For Windows: Windows 10 version 1809 or later, the Windows App SDK (bundled with the app), and the .NET 10 runtime on the target machine for framework-dependent deployment.
 - An AI endpoint, key and deployment (see the next section).
 - A Syncfusion license key. A community license or a trial key works. Without one the controls show a license banner.
 
@@ -164,8 +164,12 @@ dotnet test AIDispatchLoadPlanner.Tests/AIDispatchLoadPlanner.Tests.csproj
 dotnet build AIDispatchLoadPlanner/AIDispatchLoadPlanner.csproj -f net10.0-android
 dotnet build AIDispatchLoadPlanner/AIDispatchLoadPlanner.csproj -f net10.0-android -t:Run
 
-# Windows
-dotnet build AIDispatchLoadPlanner/AIDispatchLoadPlanner.csproj -f net10.0-windows10.0.19041.0
+# Windows Release output
+dotnet build AIDispatchLoadPlanner/AIDispatchLoadPlanner.csproj -c Release -f net10.0-windows10.0.19041.0
+
+# Publish a framework-dependent Windows deployment folder
+# Copy the complete bin/Release/net10.0-windows10.0.19041.0/win-x64/publish folder to the target PC
+dotnet publish AIDispatchLoadPlanner/AIDispatchLoadPlanner.csproj -c Release -f net10.0-windows10.0.19041.0 --no-self-contained
 
 # iOS and Mac Catalyst (macOS only)
 dotnet build AIDispatchLoadPlanner/AIDispatchLoadPlanner.csproj -f net10.0-ios
@@ -207,7 +211,8 @@ The code in `Models/`, `Services/` and most of `ViewModels/` has no MAUI depende
 What has been checked:
 
 - 368 unit and ViewModel tests pass. They cover eligibility, capacity boundaries, timing, the plan state machine, approval rules, every AI rejection reason, every AI failure kind, all dispatcher actions, the manifest and the export outcomes.
-- The Android target builds in Debug with 0 errors and 0 warnings and produces a signed APK. The APK contains `dispatch-seed.json` and the three fonts.
+- An earlier Android Debug build produced a signed APK containing `dispatch-seed.json` and the three fonts. The current Windows workload fails in AAPT2 while compiling the generated MAUI Essentials FileProvider resource, so an Android APK was not produced in this verification.
+- The Windows Release target builds and `dotnet publish --no-self-contained` produces an executable deployment folder. It has not been run on a Windows device.
 - The app code and all XAML also compile against the Syncfusion 35.2.15 packages in a plain `net10.0` build.
 - A vulnerability audit of the NuGet packages found nothing.
 - Static checks confirm that every color token exists in light and dark themes and that text colors meet WCAG AA contrast.
@@ -216,8 +221,8 @@ The first deployment to a device found a start-up crash that none of these check
 
 What has not been checked, and needs a person with the right machine:
 
-- Running the app on an Android device or emulator.
-- Building and running on Windows, iOS and Mac Catalyst.
+- Running the app on an Android device or emulator, or running the Windows deployment folder.
+- Building on iOS and Mac Catalyst.
 - How each screen looks and behaves on a device: list and grid layout, scrolling, the dialog and the sheet, dark mode, touch targets.
 - Export and print on a real device.
 - Whether the finished screens match the Stitch design. The design page could not be read automatically, so the UI follows the written spec.

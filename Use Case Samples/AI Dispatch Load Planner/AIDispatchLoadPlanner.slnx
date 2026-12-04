@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="AIDispatchLoadPlanner/AIDispatchLoadPlanner.csproj" />
-  <Project Path="AIDispatchLoadPlanner.Tests/AIDispatchLoadPlanner.Tests.csproj" />
-</Solution>
