@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AIDispatchLoadPlanner.ViewModels.Intake"
+             xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:sfList="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
+             xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
+             xmlns:core="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
+             x:Class="AIDispatchLoadPlanner.Views.Intake.PackageIntakeView"
+             x:DataType="vm:PackageIntakeViewModel">
+
+    <ContentView.Resources>
+        <!-- Package row. Inputs only: never an assignment or a planning result. -->
+        <DataTemplate x:Key="PackageRow" x:DataType="vm:PackageRowViewModel">
+            <core:SfEffectsView TouchDownEffects="Highlight" MinimumHeightRequest="56"
+                                SemanticProperties.Description="{Binding AutomationName}">
+                <Grid Padding="12,8" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="2">
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{Binding Id}" FontFamily="OpenSansSemibold" />
+                        <Label Text="{Binding Destination}" />
+                    </HorizontalStackLayout>
+                    <shared:TypeBadge Grid.Column="1" PackageType="{Binding Type}" VerticalOptions="Start" />
+                    <HorizontalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="8">
+                        <Label Text="{Binding RouteLabel}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                        <Label Text="{Binding MetricsText}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                        <Label Text="{Binding DeadlineText}" IsVisible="{Binding HasDeadline}"
+                               Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    </HorizontalStackLayout>
+                    <shared:AlertRow Grid.Row="2" Grid.ColumnSpan="2" Severity="Blocking" Message="{Binding NoEligibleText}"
+                                     IsVisible="{Binding HasNoEligibleVehicle}" />
+                </Grid>
+            </core:SfEffectsView>
+        </DataTemplate>
+
+        <DataTemplate x:Key="VehicleRow" x:DataType="vm:VehicleRowViewModel">
+            <core:SfEffectsView TouchDownEffects="Highlight" MinimumHeightRequest="56"
+                                SemanticProperties.Description="{Binding AutomationName}">
+                <Grid Padding="12,8" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="2">
+                    <HorizontalStackLayout Spacing="8">
+                        <shared:VehicleChip VehicleName="{Binding Name}" ColorToken="{Binding ColorToken}" />
+                        <Label Text="{Binding Id}" Style="{StaticResource SecondaryLabel}" FontSize="13" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Label Grid.Row="1" Text="{Binding Summary}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <Label Grid.Row="2" Text="{Binding CapacityText}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    <Label Grid.Row="3" Text="{Binding CapabilitiesText}" Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                </Grid>
+            </core:SfEffectsView>
+        </DataTemplate>
+    </ContentView.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Lock, AI configuration and generate-error states -->
+        <VerticalStackLayout Grid.Row="0" Spacing="8" Padding="16,12,16,0">
+            <shared:AlertRow Severity="Info" Message="{Binding LockedMessage}" IsVisible="{Binding IsInputsLocked}" />
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding ShowAiBanner}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="AI credentials are not configured" FontFamily="OpenSansSemibold" />
+                        <Label Text="Packages and vehicles can be edited, but a suggested plan needs AI." Style="{StaticResource SecondaryLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Configure AI" Style="{StaticResource SecondaryButton}" Command="{Binding ConfigureAiCommand}" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasError}" SemanticProperties.Description="Plan generation problem">
+                <VerticalStackLayout Spacing="8">
+                    <shared:AlertRow Severity="Blocking" Message="{Binding ErrorTitle}" />
+                    <Label Text="{Binding ErrorMessage}" />
+                    <Label Text="{Binding ErrorDetail}" Style="{StaticResource SecondaryLabel}" FontSize="12"
+                           IsVisible="{Binding ErrorDetail, Converter={StaticResource NotEmpty}}" />
+                    <HorizontalStackLayout Spacing="12">
+                        <Button Text="Retry" Style="{StaticResource PrimaryButton}" Command="{Binding RetryCommand}" IsVisible="{Binding ShowRetry}" />
+                        <Button Text="Configure AI" Style="{StaticResource PrimaryButton}" Command="{Binding ConfigureAiCommand}" IsVisible="{Binding ShowConfigure}" />
+                        <Button Text="Dismiss" Style="{StaticResource SecondaryButton}" Command="{Binding DismissErrorCommand}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- ===== Desktop: unified input workspace ===== -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" Padding="16,12,16,0" RowSpacing="12" IsVisible="{Binding IsDesktopLayout}">
+            <HorizontalStackLayout Spacing="12">
+                <Label Text="Route" VerticalOptions="Center" Style="{StaticResource SecondaryLabel}" />
+                <buttons:SfSegmentedControl ItemsSource="{Binding RouteLabels}" SelectedIndex="{Binding SelectedRouteIndex, Mode=TwoWay}"
+                                            SegmentHeight="44" SemanticProperties.Description="Route filter" />
+            </HorizontalStackLayout>
+
+            <Grid Grid.Row="1" ColumnDefinitions="3*,2*" ColumnSpacing="16">
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*,160,Auto" ColumnSpacing="8" Padding="12">
+                            <Label Text="{Binding PackagesHeader}" Style="{StaticResource TitleLabel}" FontSize="16" VerticalOptions="Center" />
+                            <Entry Grid.Column="1" Text="{Binding PackageSearchText}" Placeholder="Search ID or destination"
+                                   MinimumHeightRequest="44" SemanticProperties.Description="Search packages" />
+                            <Picker Grid.Column="2" ItemsSource="{Binding TypeLabels}" SelectedIndex="{Binding SelectedTypeIndex}"
+                                    MinimumHeightRequest="44" SemanticProperties.Description="Package type filter" />
+                            <Button Grid.Column="3" Text="+ Add" Style="{StaticResource SecondaryButton}" Command="{Binding AddPackageCommand}" />
+                        </Grid>
+                        <sfList:SfListView x:Name="DesktopPackages" Grid.Row="1" ItemsSource="{Binding Packages}" ItemTemplate="{StaticResource PackageRow}"
+                                           AutoFitMode="DynamicHeight" SelectionMode="None" ItemTapped="OnPackageTapped" />
+                        <shared:StateMessageView Grid.Row="1" IsVisible="{Binding HasNoPackages}" Icon="&#xE1A1;" ColorKey="StateBlue"
+                                                 Title="No packages yet" Message="Add a package to start planning."
+                                                 ActionText="Add package" ActionCommand="{Binding AddPackageCommand}" />
+                        <shared:StateMessageView Grid.Row="1" IsVisible="{Binding HasNoPackageResults}" Icon="&#xEA76;" ColorKey="StateBlue"
+                                                 Title="No packages match" Message="Try a different search, type or route."
+                                                 ActionText="Clear filters" ActionCommand="{Binding ClearFiltersCommand}" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Padding="12">
+                            <Label Text="{Binding VehiclesHeader}" Style="{StaticResource TitleLabel}" FontSize="16" VerticalOptions="Center" />
+                            <Entry Grid.Column="1" Text="{Binding VehicleSearchText}" Placeholder="Search vehicles"
+                                   MinimumHeightRequest="44" SemanticProperties.Description="Search vehicles" />
+                            <Button Grid.Column="2" Text="+ Add" Style="{StaticResource SecondaryButton}" Command="{Binding AddVehicleCommand}" />
+                        </Grid>
+                        <sfList:SfListView x:Name="DesktopVehicles" Grid.Row="1" ItemsSource="{Binding Vehicles}" ItemTemplate="{StaticResource VehicleRow}"
+                                           AutoFitMode="DynamicHeight" SelectionMode="None" ItemTapped="OnVehicleTapped" />
+                        <shared:StateMessageView Grid.Row="1" IsVisible="{Binding HasNoVehicles}" Icon="&#xE558;" ColorKey="StateBlue"
+                                                 Title="No vehicles yet" Message="Add a vehicle to start planning."
+                                                 ActionText="Add vehicle" ActionCommand="{Binding AddVehicleCommand}" />
+                        <shared:StateMessageView Grid.Row="1" IsVisible="{Binding HasNoVehicleResults}" Icon="&#xEA76;" ColorKey="StateBlue"
+                                                 Title="No vehicles match" Message="Try a different search or route."
+                                                 ActionText="Clear filters" ActionCommand="{Binding ClearFiltersCommand}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ===== Mobile: Packages and Vehicles are two states of this page ===== -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*" Padding="12,12,12,0" RowSpacing="8" IsVisible="{Binding IsMobileLayout}">
+            <buttons:SfSegmentedControl ItemsSource="{Binding TabLabels}" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
+                                        SegmentHeight="44" SemanticProperties.Description="Packages or vehicles" />
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Entry Text="{Binding PackageSearchText}" Placeholder="Search packages" MinimumHeightRequest="44"
+                       IsVisible="{Binding IsPackagesTab}" Grid.ColumnSpan="1" SemanticProperties.Description="Search packages" />
+                <Entry Text="{Binding VehicleSearchText}" Placeholder="Search vehicles" MinimumHeightRequest="44"
+                       IsVisible="{Binding IsVehiclesTab}" SemanticProperties.Description="Search vehicles" />
+                <Picker Grid.Column="1" ItemsSource="{Binding RouteLabels}" SelectedIndex="{Binding SelectedRouteIndex}"
+                        MinimumHeightRequest="44" SemanticProperties.Description="Route filter" />
+            </Grid>
+
+            <Grid Grid.Row="2">
+                <sfList:SfListView x:Name="MobilePackages" ItemsSource="{Binding Packages}" ItemTemplate="{StaticResource PackageRow}"
+                                   AutoFitMode="DynamicHeight" SelectionMode="None" ItemTapped="OnPackageTapped" IsVisible="{Binding IsPackagesTab}" />
+                <sfList:SfListView x:Name="MobileVehicles" ItemsSource="{Binding Vehicles}" ItemTemplate="{StaticResource VehicleRow}"
+                                   AutoFitMode="DynamicHeight" SelectionMode="None" ItemTapped="OnVehicleTapped" IsVisible="{Binding IsVehiclesTab}" />
+                <shared:StateMessageView IsVisible="{Binding HasNoPackages}" Icon="&#xE1A1;" ColorKey="StateBlue"
+                                         Title="No packages yet" Message="Add a package to start planning." />
+                <shared:StateMessageView IsVisible="{Binding HasNoPackageResults}" Icon="&#xEA76;" ColorKey="StateBlue"
+                                         Title="No packages match" Message="Try a different search, type or route."
+                                         ActionText="Clear filters" ActionCommand="{Binding ClearFiltersCommand}" />
+                <!-- Floating add action for the active tab -->
+                <Button Text="+" FontSize="28" Padding="0" WidthRequest="56" HeightRequest="56" CornerRadius="28"
+                        HorizontalOptions="End" VerticalOptions="End" Margin="0,0,4,12" Style="{StaticResource PrimaryButton}"
+                        Command="{Binding AddPackageCommand}" IsVisible="{Binding IsPackagesTab}"
+                        SemanticProperties.Description="Add package" />
+                <Button Text="+" FontSize="28" Padding="0" WidthRequest="56" HeightRequest="56" CornerRadius="28"
+                        HorizontalOptions="End" VerticalOptions="End" Margin="0,0,4,12" Style="{StaticResource PrimaryButton}"
+                        Command="{Binding AddVehicleCommand}" IsVisible="{Binding IsVehiclesTab}"
+                        SemanticProperties.Description="Add vehicle" />
+            </Grid>
+        </Grid>
+
+        <!-- Footer: input totals and the Generate action (sticky on mobile) -->
+        <Border Grid.Row="2" StrokeThickness="0" Padding="16,10"
+                BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+            <VerticalStackLayout Spacing="8">
+                <shared:AlertRow Severity="Blocking" Message="{Binding GenerateBlockMessage}" IsVisible="{Binding HasBlockMessage}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <Label Text="{Binding TotalsText}" VerticalOptions="Center" Style="{StaticResource SecondaryLabel}" FontSize="13"
+                           SemanticProperties.Description="Input totals" />
+                    <Button Grid.Column="1" Text="Generate Dispatch Plan" Style="{StaticResource PrimaryButton}"
+                            Command="{Binding GenerateCommand}" MinimumWidthRequest="220" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Busy overlay while the plan is generated and validated -->
+        <Grid Grid.RowSpan="3" IsVisible="{Binding IsGenerating}">
+            <shared:LoadingOverlay IsBusy="{Binding IsGenerating}" Message="Generating suggested plan" />
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" HorizontalOptions="Center" VerticalOptions="End"
+                    Margin="0,0,0,48" Command="{Binding CancelGenerateCommand}" />
+        </Grid>
+    </Grid>
+</ContentView>
