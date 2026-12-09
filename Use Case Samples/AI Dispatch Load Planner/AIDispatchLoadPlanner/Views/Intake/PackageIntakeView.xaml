@@ -403,7 +403,7 @@
                         HorizontalOptions="End" VerticalOptions="End" Margin="0,0,4,12" Style="{StaticResource PrimaryButton}"
                         Command="{Binding AddPackageCommand}" IsVisible="{Binding IsPackagesTab}"
                         SemanticProperties.Description="Add package" />
-                <Button Text="36" FontSize="28"  FontAttributes="Bold" Padding="0" WidthRequest="56" HeightRequest="56" CornerRadius="28"
+                <Button Text="Add" FontSize="16"  FontAttributes="Bold" Padding="0" WidthRequest="56" HeightRequest="56" CornerRadius="28"
                     HorizontalOptions="End" VerticalOptions="End" Margin="0,0,4,12" Style="{StaticResource PrimaryButton}"
                     Command="{Binding AddVehicleCommand}" IsVisible="{Binding IsVehiclesTab}"
                     SemanticProperties.Description="Add vehicle" />

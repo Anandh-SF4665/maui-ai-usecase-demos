@@ -63,7 +63,7 @@
                     StrokeShape="RoundRectangle 8"
                     Padding="10,0"
                     WidthRequest="240"
-                    HeightRequest="32"
+                    HeightRequest="42"
                     VerticalOptions="Center"
                     HorizontalOptions="Start">
                 <Grid ColumnDefinitions="Auto,*,Auto"
@@ -265,7 +265,7 @@
                              VerticalScrollBarVisibility="Never"
                              SelectionMode="Single"
                              ColumnWidthMode="Fill"
-                             RowHeight="64" HeaderRowHeight="48" GroupRowHeight="56"
+                             RowHeight="64" HeaderRowHeight="48" GroupRowHeight="62"
                              CellTapped="OnMobileCellTapped"
                              SemanticProperties.Description="Approved dispatch manifest, grouped by assigned vehicle">
                 <grid:SfDataGrid.GroupColumnDescriptions>

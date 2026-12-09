@@ -34,7 +34,7 @@
 
         <!-- Four equal desktop panels. Each scrolls on its own. -->
         <DataTemplate x:Key="DesktopPanel" x:DataType="rev:VehiclePanelViewModel">
-            <Border Style="{StaticResource Card}" Padding="0" WidthRequest="{Binding Source={RelativeSource AncestorType={x:Type rev:DispatchPlanReviewViewModel}}, x:DataType=rev:DispatchPlanReviewViewModel, Path=PanelWidth}"
+            <Border Style="{StaticResource Card}" Padding="0" WidthRequest="{Binding Source={RelativeSource AncestorType={x:Type local:DispatchPlanReviewView}}, Path=BindingContext.PanelWidth}"
                     SemanticProperties.Description="{Binding AutomationName}">
                 <ScrollView Padding="12" VerticalScrollBarVisibility="Never" HorizontalScrollBarVisibility="Never">
                     <local:VehiclePanelView IsCompact="False" />
@@ -103,12 +103,9 @@
 
         <!-- ===================== Mobile: selector, hero, sticky approve ===================== -->
         <Grid IsVisible="{Binding ShowMobile}" RowDefinitions="Auto,*,Auto">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="16,10,16,4">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="16,10,16,4">
                 <shared:StateChip Presentation="{Binding PlanStateVisual}" VerticalOptions="Center" />
                 <Label Grid.Column="1" Text="{Binding CountsText}" VerticalOptions="Center" FontSize="12" FontFamily="OpenSansSemibold" />
-                <Button Grid.Column="2" Text="Alt plan" Style="{StaticResource SecondaryButton}" HeightRequest="44" FontSize="12"
-                        Command="{Binding GenerateAlternativeCommand}" IsVisible="{Binding CanGenerateAlternative}"
-                        SemanticProperties.Description="Generate alternative plan" />
             </Grid>
 
             <ScrollView Grid.Row="1">

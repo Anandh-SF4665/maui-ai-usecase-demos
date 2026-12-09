@@ -11,10 +11,6 @@ public sealed class AiConfigurationService
     public const string ApiKeyKey = "AIDISPATCH_API_KEY";
     public const string DeploymentKey = "AIDISPATCH_DEPLOYMENT";
 
-    public const string EnvEndpoint = "AIDISPATCH_ENDPOINT";
-    public const string EnvApiKey = "AIDISPATCH_API_KEY";
-    public const string EnvDeployment = "AIDISPATCH_DEPLOYMENT";
-
     private readonly ISecretStore _store;
 
     public AiConfigurationService(ISecretStore store) => _store = store;
@@ -22,7 +18,7 @@ public sealed class AiConfigurationService
     /// <summary>Raised after the stored configuration changed (saved, cleared or imported).</summary>
     public event EventHandler? Changed;
 
-    /// <summary>The stored configuration, or null when any part is missing. Never throws.</summary>
+    /// <summary>Returns the stored configuration. Never throws.</summary>
     public async Task<AiConfiguration?> GetAsync()
     {
         try
@@ -81,7 +77,7 @@ public sealed class AiConfigurationService
     public async Task<bool> ImportFromEnvironmentAsync(Func<string, string?> readEnvironment)
     {
         if (await IsConfiguredAsync()) return false;
-        var result = await SaveAsync(readEnvironment(EnvEndpoint), readEnvironment(EnvApiKey), readEnvironment(EnvDeployment));
+        var result = await SaveAsync(readEnvironment(EndpointKey), readEnvironment(ApiKeyKey), readEnvironment(DeploymentKey));
         return result.IsSuccess;
     }
 
