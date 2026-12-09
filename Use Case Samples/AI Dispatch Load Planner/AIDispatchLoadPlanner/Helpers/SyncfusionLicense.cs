@@ -10,7 +10,7 @@ internal static class SyncfusionLicense
 {
     public static void Register()
     {
-        var key = Environment.GetEnvironmentVariable("SYNCFUSION_LICENSE_KEY");
+        var key = "YOUR-SYNCFUSION-LICENSE-KEY";
         if (!string.IsNullOrWhiteSpace(key)) SyncfusionLicenseProvider.RegisterLicense(key);
     }
 }

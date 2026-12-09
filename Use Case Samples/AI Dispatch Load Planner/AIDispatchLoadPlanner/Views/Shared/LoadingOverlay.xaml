@@ -5,10 +5,10 @@
              x:Class="AIDispatchLoadPlanner.Views.Shared.LoadingOverlay"
              IsVisible="False">
     <Grid BackgroundColor="#66000000">
-        <Border Style="{StaticResource Card}" HorizontalOptions="Center" VerticalOptions="Center" Padding="24,20">
-            <VerticalStackLayout Spacing="12">
+        <Border Style="{StaticResource Card}" HorizontalOptions="Center" VerticalOptions="Start" Margin="0,16,0,0" Padding="16,12">
+            <VerticalStackLayout Spacing="8">
                 <core:SfBusyIndicator x:Name="Indicator" AnimationType="CircularMaterial"
-                                      HeightRequest="40" WidthRequest="40" HorizontalOptions="Center" />
+                                      HeightRequest="48" WidthRequest="48" Margin="4" HorizontalOptions="Center" />
                 <Label x:Name="MessageLabel" HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
         </Border>

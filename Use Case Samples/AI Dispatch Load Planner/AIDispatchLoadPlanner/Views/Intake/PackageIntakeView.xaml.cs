@@ -12,6 +12,7 @@ public partial class PackageIntakeView : ContentView
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
+        var count = viewModel.Packages.Count;
         Loaded += async (_, _) => await _viewModel.LoadAsync();
     }
 

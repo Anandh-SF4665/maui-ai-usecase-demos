@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:AIDispatchLoadPlanner.ViewModels.Intake"
              xmlns:models="clr-namespace:AIDispatchLoadPlanner.Models"
              xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:controls="clr-namespace:AIDispatchLoadPlanner.Helpers"
              x:Class="AIDispatchLoadPlanner.Views.Intake.ConfigureAiView"
              x:DataType="vm:ConfigureAiViewModel">
     <VerticalStackLayout Spacing="12">
@@ -14,15 +15,15 @@
                Style="{StaticResource SecondaryLabel}" FontSize="13" />
                 <VerticalStackLayout Spacing="2">
                     <Label Text="Endpoint (https) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding Endpoint}" Keyboard="Url" Placeholder="https://your-resource.openai.azure.com/openai/v1" MinimumHeightRequest="44" SemanticProperties.Description="Endpoint (https)" />
+            <controls:BorderlessEntry Background="Transparent" Text="{Binding Endpoint}" Keyboard="Url" Placeholder="https://your-resource.openai.azure.com/openai/v1" MinimumHeightRequest="44" SemanticProperties.Description="Endpoint (https)" />
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="2">
                     <Label Text="API key" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding ApiKey}" IsPassword="True" MinimumHeightRequest="44" SemanticProperties.Description="API key" />
+            <controls:BorderlessEntry Background="Transparent" Text="{Binding ApiKey}" IsPassword="True" MinimumHeightRequest="44" SemanticProperties.Description="API key" />
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="2">
                     <Label Text="Deployment (model) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding Deployment}" MinimumHeightRequest="44" SemanticProperties.Description="Deployment (model)" />
+            <controls:BorderlessEntry Background="Transparent" Text="{Binding Deployment}" MinimumHeightRequest="44" SemanticProperties.Description="Deployment (model)" />
                 </VerticalStackLayout>
         <HorizontalStackLayout Spacing="12">
             <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />

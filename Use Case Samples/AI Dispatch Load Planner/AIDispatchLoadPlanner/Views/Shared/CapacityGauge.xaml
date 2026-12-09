@@ -13,9 +13,9 @@
             </HorizontalStackLayout>
         </Grid>
         <gauge:SfLinearGauge x:Name="Gauge" Minimum="0" Maximum="100" Interval="25" ShowLabels="False" ShowTicks="False"
-                             HeightRequest="14" Margin="0,2">
+                             HeightRequest="14" Margin="0,2" Background="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
             <gauge:SfLinearGauge.LineStyle>
-                <gauge:LinearLineStyle Thickness="10" CornerStyle="BothCurve" />
+                <gauge:LinearLineStyle Thickness="10" CornerStyle="BothCurve"/>
             </gauge:SfLinearGauge.LineStyle>
             <gauge:SfLinearGauge.BarPointers>
                 <gauge:BarPointer x:Name="Bar" PointerSize="10" CornerStyle="BothCurve" />

@@ -63,7 +63,7 @@
 
         <HorizontalStackLayout Spacing="8">
             <CheckBox IsChecked="{Binding Reviewed}" VerticalOptions="Center" SemanticProperties.Description="I have reviewed the plan" />
-            <Label Text="I have reviewed the plan" VerticalOptions="Center" />
+            <Label Text="I have reviewed the plan" VerticalOptions="Center" Margin="{OnIdiom Default=0, Desktop='-90,0,0,0'}"/>
         </HorizontalStackLayout>
 
         <shared:AlertRow Severity="Blocking" Message="{Binding ErrorMessage}" IsVisible="{Binding HasError}" />

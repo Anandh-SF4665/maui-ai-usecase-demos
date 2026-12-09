@@ -4,10 +4,10 @@
              xmlns:vm="clr-namespace:AIDispatchLoadPlanner.ViewModels.Intake"
              xmlns:models="clr-namespace:AIDispatchLoadPlanner.Models"
              xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:controls="clr-namespace:AIDispatchLoadPlanner.Helpers"
              x:Class="AIDispatchLoadPlanner.Views.Intake.PackageEditorView"
              x:DataType="vm:PackageEditorViewModel">
     <VerticalStackLayout Spacing="14">
-        <Label Text="{Binding Title}" Style="{StaticResource TitleLabel}" />
         <shared:AlertRow Severity="Blocking" Message="{Binding LockedMessage}" IsVisible="{Binding ShowLockedNote}" />
         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Errors}" Spacing="6" IsVisible="{Binding HasErrors}">
             <BindableLayout.ItemTemplate>
@@ -48,16 +48,20 @@
         <VerticalStackLayout Spacing="10" IsVisible="{Binding IsEditing}">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="Package ID *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding Id}" IsEnabled="{Binding IsAdd}" MinimumHeightRequest="44" SemanticProperties.Description="Package ID" />
-                    <HorizontalStackLayout Spacing="4" IsVisible="{Binding IdError, Converter={StaticResource NotEmpty}}">
+                <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding Id}" IsEnabled="{Binding IsAdd}" MinimumHeightRequest="44" SemanticProperties.Description="Package ID" />
+                </Border>
+                <HorizontalStackLayout Spacing="4" IsVisible="{Binding IdError, Converter={StaticResource NotEmpty}}">
                         <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                         <Label Text="{Binding IdError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="2">
                     <Label Text="Destination *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding Destination}" Placeholder="City, ST" MinimumHeightRequest="44" SemanticProperties.Description="Destination" />
-                    <HorizontalStackLayout Spacing="4" IsVisible="{Binding DestinationError, Converter={StaticResource NotEmpty}}">
+                <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                <controls:BorderlessEntry Background="Transparent" Text="{Binding Destination}" Placeholder="City, ST" MinimumHeightRequest="44" SemanticProperties.Description="Destination" />
+                </Border>
+                <HorizontalStackLayout Spacing="4" IsVisible="{Binding DestinationError, Converter={StaticResource NotEmpty}}">
                         <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                         <Label Text="{Binding DestinationError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                     </HorizontalStackLayout>
@@ -65,15 +69,19 @@
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="2" Grid.Column="0">
                     <Label Text="Weight (lb) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding WeightText}" Keyboard="Numeric" MinimumHeightRequest="44" SemanticProperties.Description="Weight (lb)" />
-                    <HorizontalStackLayout Spacing="4" IsVisible="{Binding WeightError, Converter={StaticResource NotEmpty}}">
+                    <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding WeightText}" Keyboard="Numeric" MinimumHeightRequest="44" SemanticProperties.Description="Weight (lb)" />
+                    </Border>
+                        <HorizontalStackLayout Spacing="4" IsVisible="{Binding WeightError, Converter={StaticResource NotEmpty}}">
                         <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                         <Label Text="{Binding WeightError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="2" Grid.Column="1">
                     <Label Text="Volume (cu ft) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding VolumeText}" Keyboard="Numeric" MinimumHeightRequest="44" SemanticProperties.Description="Volume (cu ft)" />
+                    <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding VolumeText}" Keyboard="Numeric" MinimumHeightRequest="44" SemanticProperties.Description="Volume (cu ft)" />
+                    </Border>
                     <HorizontalStackLayout Spacing="4" IsVisible="{Binding VolumeError, Converter={StaticResource NotEmpty}}">
                         <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                         <Label Text="{Binding VolumeError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
@@ -91,16 +99,20 @@
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="2">
                     <Label Text="Route depth (minutes from DC) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding DepthText}" Keyboard="Numeric" MinimumHeightRequest="44" SemanticProperties.Description="Route depth (minutes from DC)" />
-                    <HorizontalStackLayout Spacing="4" IsVisible="{Binding DepthError, Converter={StaticResource NotEmpty}}">
+                <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding DepthText}" Keyboard="Numeric" MinimumHeightRequest="44" SemanticProperties.Description="Route depth (minutes from DC)" />
+                </Border>
+                <HorizontalStackLayout Spacing="4" IsVisible="{Binding DepthError, Converter={StaticResource NotEmpty}}">
                         <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                         <Label Text="{Binding DepthError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
                 <VerticalStackLayout Spacing="2" IsVisible="{Binding IsExpress}">
                     <Label Text="Delivery deadline (Express) *" Style="{StaticResource SecondaryLabel}" FontSize="13" />
-                    <Entry Text="{Binding DeadlineText}" Placeholder="10:30 AM" MinimumHeightRequest="44" SemanticProperties.Description="Delivery deadline (Express)" />
-                    <HorizontalStackLayout Spacing="4" IsVisible="{Binding DeadlineError, Converter={StaticResource NotEmpty}}">
+                <Border Stroke="DarkGray" StrokeThickness="0.75" Padding="8,2" StrokeShape="RoundRectangle 8">
+                    <controls:BorderlessEntry Background="Transparent" Text="{Binding DeadlineText}" Placeholder="10:30 AM" MinimumHeightRequest="44" SemanticProperties.Description="Delivery deadline (Express)" />
+                </Border>
+                <HorizontalStackLayout Spacing="4" IsVisible="{Binding DeadlineError, Converter={StaticResource NotEmpty}}">
                         <Label Text="&#xE000;" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                         <Label Text="{Binding DeadlineError}" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource StateRedLight}, Dark={StaticResource StateRedDark}}" />
                     </HorizontalStackLayout>

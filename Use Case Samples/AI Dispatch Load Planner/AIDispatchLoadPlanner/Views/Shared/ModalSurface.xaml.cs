@@ -26,13 +26,20 @@ public partial class ModalSurface : ContentView
         if (_host is not null) _host.PropertyChanged -= OnHostPropertyChanged;
         _host = BindingContext as AppHostViewModel;
         if (_host is not null) _host.PropertyChanged += OnHostPropertyChanged;
+        UpdateBodyRowSizing();
         RefreshBody();
     }
 
     private void OnHostPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(AppHostViewModel.ModalContent)) RefreshBody();
+        if (e.PropertyName == nameof(AppHostViewModel.IsDesktopLayout)) UpdateBodyRowSizing();
     }
+
+    private void UpdateBodyRowSizing() =>
+        ModalLayout.RowDefinitions[2].Height = _host?.IsDesktopLayout == true
+            ? GridLength.Auto
+            : new GridLength(1, GridUnitType.Star);
 
     private void RefreshBody() =>
         BodyHost.Content = IsActive ? ModalViewFactory.Create(_host?.ModalContent) : null;

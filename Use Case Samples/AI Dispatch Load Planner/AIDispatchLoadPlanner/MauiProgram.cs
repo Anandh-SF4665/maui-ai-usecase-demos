@@ -29,6 +29,7 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
+                fonts.AddFont("MauiMaterialAssets.ttf", "MaterialAssets");
             });
 
         // Pure services: one in-memory session for the whole app.
@@ -47,7 +48,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<ISeedSource, MauiSeedSource>();
         builder.Services.AddSingleton<AiConfigurationService>();
         builder.Services.AddSingleton<AiEnvironmentImporter>();
-        builder.Services.AddSingleton(new HttpClient());
+        builder.Services.AddSingleton(new HttpClient
+        {
+            Timeout = TimeSpan.FromMinutes(2.5)
+        });
         builder.Services.AddSingleton<IChatCompletionClient, AzureOpenAIChatClient>();
         builder.Services.AddSingleton<DispatchPlanningService>();
 

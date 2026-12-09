@@ -5,13 +5,12 @@
              xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
              xmlns:models="clr-namespace:AIDispatchLoadPlanner.Models"
              xmlns:sfPopup="clr-namespace:Syncfusion.Maui.Popup;assembly=Syncfusion.Maui.Popup"
-             xmlns:sfSheet="clr-namespace:Syncfusion.Maui.BottomSheet;assembly=Syncfusion.Maui.BottomSheet"
              x:Class="AIDispatchLoadPlanner.Views.AppHostPage"
              x:DataType="vm:AppHostViewModel"
              SizeChanged="OnSizeChanged"
              Loaded="OnLoaded">
 
-    <!-- Overlay hosts (popup, bottom sheet) must be the last children of the root grid. -->
+    <!-- Overlay hosts (popups) must be the last children of the root grid. -->
     <Grid RowDefinitions="Auto,*">
 
         <!-- App chrome: name, context line, step indicator. Steps are not freely navigable. -->
@@ -80,20 +79,22 @@
                                      Message="{Binding LoadError}"
                                      ActionText="Retry" ActionCommand="{Binding InitializeCommand}" />
 
-            <!-- Page 1 (built in Phase 4). The view is created through DI and set in code-behind. -->
             <ContentView x:Name="IntakeHost" IsVisible="{Binding ShowIntake}" />
-
-            <!-- Page 2 (built in Phase 5), created through DI like Page 1. -->
             <ContentView x:Name="ReviewHost" IsVisible="{Binding ShowReview}" />
-
-            <!-- Page 3 (built in Phase 6), created through DI like the other pages. -->
             <ContentView x:Name="ApprovedHost" IsVisible="{Binding ShowApproved}" />
         </Grid>
 
-        <!-- Desktop: centered dialog. -->
-        <sfPopup:SfPopup Grid.RowSpan="2" IsOpen="{Binding IsDialogOpen}" ShowHeader="False" ShowFooter="False"
-                         AutoSizeMode="Height" WidthRequest="560" MaximumHeightRequest="640"
-                         Closed="OnDialogClosed">
+        <!-- Desktop: centered modal (design: max-w 640, radius 16, 1 px divider border, shadow, structural overlay at 55%). -->
+        <sfPopup:SfPopup x:Name="DialogPopup" Grid.RowSpan="2" IsOpen="{Binding IsDialogOpen}" ShowHeader="False" ShowFooter="False"
+                         AutoSizeMode="Height" WidthRequest="640" MaximumHeightRequest="680"
+                         ShowOverlayAlways="True" AnimationMode="Zoom"
+                         Opened="OnDialogOpened" Closed="OnDialogClosed">
+            <sfPopup:SfPopup.PopupStyle>
+                <sfPopup:PopupStyle CornerRadius="16" HasShadow="True" StrokeThickness="1"
+                                    Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+                                    PopupBackground="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                                    OverlayColor="#8C162A43" />
+            </sfPopup:SfPopup.PopupStyle>
             <sfPopup:SfPopup.ContentTemplate>
                 <DataTemplate x:DataType="vm:AppHostViewModel">
                     <shared:ModalSurface IsActive="{Binding IsDialogOpen}" />
@@ -101,13 +102,20 @@
             </sfPopup:SfPopup.ContentTemplate>
         </sfPopup:SfPopup>
 
-        <!-- Mobile: bottom sheet. -->
-        <sfSheet:SfBottomSheet x:Name="Sheet" Grid.RowSpan="2" IsOpen="{Binding IsSheetOpen}" ShowGrabber="True"
-                               CornerRadius="16,16,0,0" HalfExpandedRatio="0.6" ContentPadding="0"
-                               StateChanged="OnSheetStateChanged">
-            <sfSheet:SfBottomSheet.BottomSheetContent>
-                <shared:ModalSurface IsActive="{Binding IsSheetOpen}" />
-            </sfSheet:SfBottomSheet.BottomSheetContent>
-        </sfSheet:SfBottomSheet>
+        <!-- Mobile: full-width SfPopup presented as a bottom sheet (width, height and Y set in OnSizeChanged). -->
+        <sfPopup:SfPopup x:Name="SheetPopup" Grid.RowSpan="2" IsOpen="{Binding IsSheetOpen}" ShowHeader="False" ShowFooter="False"
+                         StartX="0" ShowOverlayAlways="True" AnimationMode="SlideOnBottom"
+                         Closed="OnSheetClosed">
+            <sfPopup:SfPopup.PopupStyle>
+                <sfPopup:PopupStyle CornerRadius="16,16,0,0" HasShadow="True" StrokeThickness="0"
+                                    PopupBackground="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}"
+                                    OverlayColor="#8C162A43" />
+            </sfPopup:SfPopup.PopupStyle>
+            <sfPopup:SfPopup.ContentTemplate>
+                <DataTemplate x:DataType="vm:AppHostViewModel">
+                    <shared:ModalSurface IsActive="{Binding IsSheetOpen}" />
+                </DataTemplate>
+            </sfPopup:SfPopup.ContentTemplate>
+        </sfPopup:SfPopup>
     </Grid>
 </ContentPage>

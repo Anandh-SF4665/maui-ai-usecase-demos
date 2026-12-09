@@ -4,10 +4,27 @@
              xmlns:vm="clr-namespace:AIDispatchLoadPlanner.ViewModels.Approved"
              xmlns:models="clr-namespace:AIDispatchLoadPlanner.Models"
              xmlns:shared="clr-namespace:AIDispatchLoadPlanner.Views.Shared"
+             xmlns:controls="clr-namespace:AIDispatchLoadPlanner.Helpers"
              xmlns:grid="clr-namespace:Syncfusion.Maui.DataGrid;assembly=Syncfusion.Maui.DataGrid"
              x:Class="AIDispatchLoadPlanner.Views.Approved.ApprovedDispatchPlanView"
              x:DataType="vm:ApprovedDispatchPlanViewModel">
 
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <Style TargetType="grid:DataGridHeaderCell">
+                <Setter Property="TextColor"
+                        Value="{AppThemeBinding Light=Black, Dark=White}"/>
+            </Style>
+
+            <Style TargetType="grid:DataGridCell">
+                <Setter Property="TextColor"
+                    Value="{AppThemeBinding Light=Black, Dark=White}"/>
+                <Setter Property="FontSize"
+                    Value="14"/>
+            </Style>
+        </ResourceDictionary>
+    </ContentView.Resources>
+    
     <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16,12,16,12" RowSpacing="10">
 
         <!-- Title, approval stamp and actions -->
@@ -40,61 +57,200 @@
         </VerticalStackLayout>
 
         <VerticalStackLayout Grid.Row="2" Spacing="8">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <Entry Text="{Binding SearchText}" Placeholder="Search shipment, destination, type, vehicle or status"
-                       ClearButtonVisibility="WhileEditing" MinimumHeightRequest="44"
-                       SemanticProperties.Description="Search the manifest" />
-                <Label Grid.Column="1" Text="{Binding Rows.Count, StringFormat='{0} shown'}" Style="{StaticResource SecondaryLabel}"
-                       VerticalOptions="Center" FontSize="12" />
-            </Grid>
+            <Border BackgroundColor="#F1F4FA"
+                    StrokeThickness="0.5"
+                    Stroke="Gray"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="10,0"
+                    WidthRequest="240"
+                    HeightRequest="32"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Start">
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="8"
+                      VerticalOptions="Center"
+                      HorizontalOptions="Fill">
+                    <Label Grid.Column="0"
+                           Text="&#xe715;"
+                           FontFamily="MaterialAssets"
+                           FontSize="14"
+                           TextColor="#3A4658"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Start" />
+                    <controls:BorderlessEntry x:Name="DashboardSearchEntry"
+                          Grid.Column="1"
+                          Text="{Binding SearchText}"
+                          Placeholder="Search here..."
+                          PlaceholderColor="#9AA3B7"
+                          FontFamily="OpenSansRegular"
+                          FontSize="11"
+                          TextColor="#1B2435"
+                          Background="Transparent"
+                          IsTextPredictionEnabled="False"
+                          IsSpellCheckEnabled="False"
+                          VerticalOptions="Start"
+                          HorizontalOptions="Fill"
+                          Margin="0"
+                          SemanticProperties.Description="Search the manifest" />
+                </Grid>
+            </Border>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasMessage}">
                 <shared:AlertRow Severity="{Binding MessageSeverity}" Message="{Binding Message}" />
                 <Button Grid.Column="1" Text="&#xE5CD;" Style="{StaticResource IconButton}" Command="{Binding DismissMessageCommand}"
                         SemanticProperties.Description="Dismiss message" />
             </Grid>
-            <shared:LoadingOverlay IsBusy="{Binding IsBusy}" Message="Preparing the manifest" HeightRequest="48" />
-        </VerticalStackLayout>
+            </VerticalStackLayout>
 
         <!-- The manifest. SfDataGrid is the primary element of this page. -->
         <Grid Grid.Row="3">
 
             <!-- Desktop: every column, inline filter row, grouped by assigned vehicle. Always built so export can use it. -->
-            <grid:SfDataGrid x:Name="DesktopGrid"
-                             ItemsSource="{Binding Rows}"
-                             IsVisible="{Binding ShowDesktop}"
-                             AutoGenerateColumnsMode="None"
-                             SortingMode="Single"
-                             AllowFiltering="True"
-                             FilterRowPosition="FixedTop"
-                             AllowGroupExpandCollapse="True"
-                             AllowEditing="False"
-                             SelectionMode="Single"
-                             ColumnWidthMode="Auto"
-                             RowHeight="44" HeaderRowHeight="44" GroupRowHeight="44"
-                             SemanticProperties.Description="Approved dispatch manifest, grouped by assigned vehicle">
+            <grid:SfDataGrid
+                    x:Name="DesktopGrid"
+                    ItemsSource="{Binding Rows}"
+                    IsVisible="{Binding ShowDesktop}"
+                    AutoGenerateColumnsMode="None"
+                    AllowFiltering="False"
+                    AllowGroupExpandCollapse="True"
+                    AllowEditing="False"
+                    SelectionMode="Single"
+                    ColumnWidthMode="None"
+                    GridLinesVisibility="Horizontal"
+                    HeaderGridLinesVisibility="Horizontal"
+                    HorizontalScrollBarVisibility="Default"
+                    VerticalScrollBarVisibility="Never"
+                    RowHeight="56"
+                    HeaderRowHeight="56"
+                    GroupRowHeight="64"
+                    SemanticProperties.Description="Approved dispatch manifest grouped by assigned vehicle">
+
                 <grid:SfDataGrid.GroupColumnDescriptions>
                     <grid:GroupColumnDescription ColumnName="AssignedVehicle" />
                 </grid:SfDataGrid.GroupColumnDescriptions>
+
                 <grid:SfDataGrid.Columns>
-                    <grid:DataGridTextColumn MappingName="AssignedVehicle" HeaderText="Assigned vehicle" Visible="False" />
-                    <grid:DataGridNumericColumn MappingName="StopSequence" HeaderText="Stop" Format="0;;" Width="72" />
-                    <grid:DataGridTextColumn MappingName="PackageId" HeaderText="Shipment" Width="110" />
-                    <grid:DataGridTextColumn MappingName="Destination" HeaderText="Destination" MinimumWidth="150" />
-                    <grid:DataGridTemplateColumn MappingName="TypeText" HeaderText="Type" Width="150">
+
+                    <!-- Hidden Group Column -->
+                    <grid:DataGridTextColumn
+                        MappingName="AssignedVehicle"
+                        HeaderText="Assigned Vehicle"
+                        Visible="False" Width="300"/>
+
+                    <!-- Stop -->
+                    <grid:DataGridNumericColumn
+                        MappingName="StopSequence"
+                        HeaderText="Sequence"
+                        Width="100"
+                        CellTextAlignment="Center"
+                        Format="0;;" />
+
+                    <!-- Shipment -->
+                    <grid:DataGridTextColumn
+                        MappingName="PackageId"
+                        HeaderText="Shipment"
+                        Width="130" />
+
+                    <!-- Destination -->
+                    <grid:DataGridTextColumn
+                        MappingName="Destination"
+                        HeaderText="Destination"
+                        Width="180" />
+
+                    <!-- Type -->
+                    <grid:DataGridTemplateColumn
+                        MappingName="TypeText"
+                        HeaderText="Type"
+                        Width="100">
+
                         <grid:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="vm:ManifestRow">
-                                <shared:TypeBadge PackageType="{Binding Type}" VerticalOptions="Center" Margin="8,0" />
+
+                                <shared:TypeBadge
+                        PackageType="{Binding Type}"
+                        VerticalOptions="Center" />
+
                             </DataTemplate>
                         </grid:DataGridTemplateColumn.CellTemplate>
+
                     </grid:DataGridTemplateColumn>
-                    <grid:DataGridTextColumn MappingName="RouteLabel" HeaderText="Route" Width="140" />
-                    <grid:DataGridNumericColumn MappingName="WeightLb" HeaderText="Weight (lb)" Format="#,0.##" Width="110" />
-                    <grid:DataGridNumericColumn MappingName="VolumeCuFt" HeaderText="Volume (cu ft)" Format="#,0.##" Width="120" />
-                    <grid:DataGridDateColumn MappingName="DeadlineTime" HeaderText="Express deadline" Format="h:mm tt" Width="140" />
-                    <grid:DataGridDateColumn MappingName="EtaTime" HeaderText="ETA" Format="h:mm tt" Width="100" />
-                    <grid:DataGridTextColumn MappingName="Status" HeaderText="Status" Width="130" />
-                    <grid:DataGridTextColumn MappingName="Reason" HeaderText="Future dispatch reason" MinimumWidth="200" />
+
+                    <!-- Route -->
+                    <grid:DataGridTextColumn
+                        MappingName="RouteLabel"
+                        HeaderText="Route"
+                        Width="100" />
+
+                    <!-- Weight -->
+                    <grid:DataGridNumericColumn
+                        MappingName="WeightLb"
+                        HeaderText="Weight (lb)"
+                        Width="110"
+                        CellTextAlignment="Center"
+                        Format="#,0.##" />
+
+                    <!-- Volume -->
+                    <grid:DataGridNumericColumn
+                        MappingName="VolumeCuFt"
+                        HeaderText="Volume (cu ft)"
+                        Width="120"
+                        CellTextAlignment="Center"
+                        Format="#,0.##" />
+
+                    <!-- Express Deadline -->
+                    <grid:DataGridTextColumn
+                        MappingName="DeadlineDisplay"
+                        HeaderText="Express deadline"
+                        Width="150"
+                        CellTextAlignment="Center" />
+
+                    <!-- ETA -->
+                    <grid:DataGridDateColumn
+                        MappingName="EtaTime"
+                        HeaderText="ETA"
+                        Width="100"
+                        HeaderTextAlignment="Center"
+                        Format="h:mm tt" />
+
+                    <!-- Status -->
+                    <grid:DataGridTemplateColumn
+                            MappingName="Status"
+                            HeaderText="Status"
+                            Width="150">
+
+                        <grid:DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:ManifestRow">
+
+                                <Border
+                                    Padding="10,4"
+                                    Margin="12"
+                                    Background="#D1FAE5"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 16">
+
+                                    <Label
+                            Text="{Binding Status}"
+                            TextColor="#065F46"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            VerticalOptions="Center"
+                            HorizontalOptions="Center" />
+
+                                </Border>
+
+                            </DataTemplate>
+                        </grid:DataGridTemplateColumn.CellTemplate>
+
+                    </grid:DataGridTemplateColumn>
+
+                    <!-- Future Dispatch Reason -->
+                    <grid:DataGridTextColumn
+                        MappingName="ReasonDisplay"
+                        HeaderText="Future dispatch reason"
+                        Width="260"
+                        CellTextAlignment="Center"/>
+
                 </grid:SfDataGrid.Columns>
+
             </grid:SfDataGrid>
 
             <!-- Mobile: three columns, grouped by vehicle (so no Vehicle column), rows of at least 56 dp, fills the width. -->
@@ -105,6 +261,8 @@
                              SortingMode="Single"
                              AllowGroupExpandCollapse="True"
                              AllowEditing="False"
+                             HorizontalScrollBarVisibility="Never"
+                             VerticalScrollBarVisibility="Never"
                              SelectionMode="Single"
                              ColumnWidthMode="Fill"
                              RowHeight="64" HeaderRowHeight="48" GroupRowHeight="56"
@@ -136,5 +294,7 @@
                                      Message="Clear the search to see the whole manifest."
                                      ActionText="Clear search" ActionCommand="{Binding ClearSearchCommand}" />
         </Grid>
+
+        <shared:LoadingOverlay Grid.RowSpan="4" IsBusy="{Binding IsBusy}" Message="Preparing the manifest" />
     </Grid>
 </ContentView>

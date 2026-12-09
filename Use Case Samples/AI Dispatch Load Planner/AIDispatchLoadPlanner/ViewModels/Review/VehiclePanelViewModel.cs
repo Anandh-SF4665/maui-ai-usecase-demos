@@ -56,7 +56,7 @@ public sealed partial class VehiclePanelViewModel : ObservableObject
     }
 
     /// <summary>Row height used by the shipments list; the panel sizes the list to its rows so the panel scrolls once.</summary>
-    public const double ShipmentRowHeight = 104;
+    public const double ShipmentRowHeight = 124;
     public const double CompactRowHeight = 84;
 
     public ReviewCommands? Commands { get; }

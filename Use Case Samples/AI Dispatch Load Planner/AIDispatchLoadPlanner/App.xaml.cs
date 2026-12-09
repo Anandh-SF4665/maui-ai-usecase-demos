@@ -21,11 +21,6 @@ public partial class App : Application
         _services = services;
     }
 
-    // protected override Window CreateWindow(IActivationState? activationState) => new(new AppShell());
-
-    //protected override Window CreateWindow(IActivationState? activationState) =>
-    //    new(_services.GetRequiredService<AppHostPage>()) { Title = "AI Dispatch Load Planner" };
-
     protected override Window CreateWindow(IActivationState? activationState)
     {
         return new Window(

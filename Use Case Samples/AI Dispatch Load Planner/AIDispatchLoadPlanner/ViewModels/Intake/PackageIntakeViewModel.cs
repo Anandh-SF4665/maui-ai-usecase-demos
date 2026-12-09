@@ -323,7 +323,7 @@ public sealed partial class PackageIntakeViewModel : ObservableObject
     private void SetError(AiFailureKind kind, AiFailure? failure = null)
     {
         ErrorKind = kind;
-        ErrorDetail = kind == AiFailureKind.InvalidResponse ? failure?.Message ?? "" : "";
+        ErrorDetail = kind is AiFailureKind.InvalidResponse or AiFailureKind.HttpError ? failure?.Message ?? "" : "";
         (ErrorTitle, ErrorMessage) = kind switch
         {
             AiFailureKind.MissingCredentials => ("AI credentials are not configured",

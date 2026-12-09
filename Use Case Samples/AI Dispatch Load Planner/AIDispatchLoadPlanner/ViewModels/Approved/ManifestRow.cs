@@ -48,6 +48,7 @@ public sealed class ManifestRow
     public double WeightLb { get; }
     public double VolumeCuFt { get; }
     public DateTime? DeadlineTime { get; }
+    public string DeadlineDisplay => DeadlineTime is { } deadline ? TimeFormat.Format(deadline.TimeOfDay) : "-";
     public bool IsDispatching { get; }
     public string? VehicleId { get; }
     public string VehicleColorToken { get; }
@@ -58,6 +59,7 @@ public sealed class ManifestRow
     public DateTime? EtaTime { get; }
     public string Status { get; }
     public string Reason { get; }
+    public string ReasonDisplay => string.IsNullOrWhiteSpace(Reason) ? "-" : Reason;
     public ExpressTiming ExpressTiming { get; }
     public string ConsiderationText { get; }
     public string AutomationName { get; }

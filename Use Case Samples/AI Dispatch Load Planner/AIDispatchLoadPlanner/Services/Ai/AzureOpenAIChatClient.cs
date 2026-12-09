@@ -10,7 +10,7 @@ namespace AIDispatchLoadPlanner.Services.Ai;
 /// </summary>
 public sealed class AzureOpenAIChatClient : IChatCompletionClient
 {
-    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
+    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(2);
 
     private readonly HttpClient _http;
     private readonly AiConfigurationService _config;
@@ -34,12 +34,11 @@ public sealed class AzureOpenAIChatClient : IChatCompletionClient
 
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"{config.Endpoint}/chat/completions");
+            using var request = new HttpRequestMessage(HttpMethod.Post, BuildRequestUri(config));
             request.Headers.Add("api-key", config.ApiKey);
             request.Content = JsonContent.Create(new
             {
                 model = config.Deployment,
-                temperature = 0.2,
                 response_format = new { type = "json_object" },
                 messages = new object[]
                 {
@@ -48,11 +47,15 @@ public sealed class AzureOpenAIChatClient : IChatCompletionClient
                 }
             });
 
-            using var response = await _http.SendAsync(request, linked.Token);
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token);
             if (!response.IsSuccessStatusCode)
             {
                 var status = (int)response.StatusCode;
-                return AiResult<string>.Fail(AiFailureKind.HttpError, $"The AI service returned HTTP {status}.", status);
+                var detail = await ReadErrorMessageAsync(response, linked.Token);
+                return AiResult<string>.Fail(
+                    AiFailureKind.HttpError,
+                    detail.Length == 0 ? $"The AI service returned HTTP {status}." : detail,
+                    status);
             }
 
             await using var body = await response.Content.ReadAsStreamAsync(linked.Token);
@@ -61,6 +64,10 @@ public sealed class AzureOpenAIChatClient : IChatCompletionClient
             return string.IsNullOrWhiteSpace(content)
                 ? AiResult<string>.Invalid(InvalidReason.EmptyResponse, "The AI service returned an empty response.")
                 : AiResult<string>.Success(content);
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return AiResult<string>.Fail(AiFailureKind.Timeout, "The AI service did not respond within two minutes.");
         }
         catch (OperationCanceledException)
         {
@@ -91,5 +98,50 @@ public sealed class AzureOpenAIChatClient : IChatCompletionClient
                content.ValueKind == JsonValueKind.String
             ? content.GetString()
             : null;
+    }
+
+    private static async Task<string> ReadErrorMessageAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (body.Length == 0) return "";
+
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.TryGetProperty("error", out var error) &&
+                error.TryGetProperty("message", out var message) &&
+                message.ValueKind == JsonValueKind.String)
+                return LimitError(message.GetString());
+
+            return LimitError(body);
+        }
+        catch (JsonException)
+        {
+            return "The AI service returned an invalid error response.";
+        }
+        catch (OperationCanceledException)
+        {
+            return "The AI service returned an error before its details could be read.";
+        }
+    }
+
+    private static string LimitError(string? value)
+    {
+        var text = string.IsNullOrWhiteSpace(value) ? "" : value.Trim();
+        return text.Length <= 500 ? text : text[..500] + "...";
+    }
+
+    private static Uri BuildRequestUri(AiConfiguration config)
+    {
+        var endpoint = config.Endpoint.TrimEnd('/');
+        if (endpoint.EndsWith("/openai/v1", StringComparison.OrdinalIgnoreCase))
+            return new Uri($"{endpoint}/chat/completions");
+
+        if (Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) &&
+            uri.Host.EndsWith(".openai.azure.com", StringComparison.OrdinalIgnoreCase) &&
+            string.IsNullOrEmpty(uri.AbsolutePath.Trim('/')))
+            return new Uri($"{endpoint}/openai/v1/chat/completions");
+
+        return new Uri($"{endpoint}/chat/completions");
     }
 }

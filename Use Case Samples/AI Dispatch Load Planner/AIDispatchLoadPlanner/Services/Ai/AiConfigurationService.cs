@@ -7,9 +7,9 @@ public sealed record AiConfiguration(string Endpoint, string ApiKey, string Depl
 /// <summary>Reads and writes AI endpoint, key and deployment through <see cref="ISecretStore"/>. Never logs values.</summary>
 public sealed class AiConfigurationService
 {
-    public const string EndpointKey = "AIDispatch_Endpoint";
-    public const string ApiKeyKey = "AIDispatch_ApiKey";
-    public const string DeploymentKey = "AIDispatch_Deployment";
+    public const string EndpointKey = "AIDISPATCH_ENDPOINT";
+    public const string ApiKeyKey = "AIDISPATCH_API_KEY";
+    public const string DeploymentKey = "AIDISPATCH_DEPLOYMENT";
 
     public const string EnvEndpoint = "AIDISPATCH_ENDPOINT";
     public const string EnvApiKey = "AIDISPATCH_API_KEY";

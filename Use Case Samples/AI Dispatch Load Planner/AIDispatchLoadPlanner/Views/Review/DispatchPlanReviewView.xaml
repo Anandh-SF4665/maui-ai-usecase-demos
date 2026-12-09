@@ -36,7 +36,7 @@
         <DataTemplate x:Key="DesktopPanel" x:DataType="rev:VehiclePanelViewModel">
             <Border Style="{StaticResource Card}" Padding="0" WidthRequest="{Binding Source={RelativeSource AncestorType={x:Type rev:DispatchPlanReviewViewModel}}, x:DataType=rev:DispatchPlanReviewViewModel, Path=PanelWidth}"
                     SemanticProperties.Description="{Binding AutomationName}">
-                <ScrollView Padding="12">
+                <ScrollView Padding="12" VerticalScrollBarVisibility="Never" HorizontalScrollBarVisibility="Never">
                     <local:VehiclePanelView IsCompact="False" />
                 </ScrollView>
             </Border>
@@ -72,12 +72,10 @@
 
         <!-- ===================== Desktop: four vehicle-first panels ===================== -->
         <Grid IsVisible="{Binding ShowDesktop}" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" Padding="16,12">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                 <shared:StateChip Presentation="{Binding PlanStateVisual}" VerticalOptions="Center" />
                 <Label Grid.Column="1" Text="{Binding CountsText}" VerticalOptions="Center" FontFamily="OpenSansSemibold" FontSize="13" />
-                <Button Grid.Column="2" Text="Generate Alternative Plan" Style="{StaticResource SecondaryButton}"
-                        Command="{Binding GenerateAlternativeCommand}" IsVisible="{Binding CanGenerateAlternative}" />
-                <Button Grid.Column="3" Text="Approve Dispatch Plan" Style="{StaticResource PrimaryButton}"
+                <Button Grid.Column="2" Text="Approve Dispatch Plan" Style="{StaticResource PrimaryButton}"
                         Command="{Binding OpenApproveCommand}" IsEnabled="{Binding CanApprove}" IsVisible="{Binding ShowApprove}" />
             </Grid>
 
@@ -86,12 +84,12 @@
                 <local:ReviewBanners />
             </VerticalStackLayout>
 
-            <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Default">
-                <HorizontalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Panels}"
+            <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Panels}"
                                        BindableLayout.ItemTemplate="{StaticResource DesktopPanel}" />
             </ScrollView>
 
-            <ScrollView Grid.Row="3" MaximumHeightRequest="190">
+            <ScrollView Grid.Row="3" MaximumHeightRequest="190" VerticalScrollBarVisibility="Never">
                 <VerticalStackLayout Spacing="8">
                     <shared:CollapsibleSection Title="{Binding AttentionHeader}" IsExpanded="True" IsVisible="{Binding HasAttention}">
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attention}" BindableLayout.ItemTemplate="{StaticResource AttentionTemplate}" />
@@ -132,7 +130,7 @@
                     </Grid>
                     <Button Text="Cancel reordering" Style="{StaticResource SecondaryButton}" Command="{Binding CancelReorderCommand}" IsVisible="{Binding IsReorderMode}" />
 
-                    <Border IsVisible="{Binding HasAttention}">
+                    <!--<Border IsVisible="{Binding HasAttention}">
                         <VerticalStackLayout
                             BindableLayout.ItemsSource="{Binding Attention}"
                             BindableLayout.ItemTemplate="{StaticResource AttentionTemplate}" />
@@ -140,13 +138,13 @@
 
                     <Border IsVisible="{Binding HasAttention}">
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding FutureDispatch}" BindableLayout.ItemTemplate="{StaticResource FutureTemplate}" />
-                    </Border>
-                    <!--<shared:CollapsibleSection Title="{Binding AttentionHeader}" IsExpanded="True" IsVisible="{Binding HasAttention}">
+                    </Border>-->
+                    <shared:CollapsibleSection Title="{Binding AttentionHeader}" IsExpanded="True" IsVisible="{Binding HasAttention}">
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attention}" BindableLayout.ItemTemplate="{StaticResource AttentionTemplate}" />
                     </shared:CollapsibleSection>
                     <shared:CollapsibleSection Title="{Binding FutureHeader}" IsVisible="{Binding HasFuture}">
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding FutureDispatch}" BindableLayout.ItemTemplate="{StaticResource FutureTemplate}" />
-                    </shared:CollapsibleSection>-->
+                    </shared:CollapsibleSection>
                 </VerticalStackLayout>
             </ScrollView>
 

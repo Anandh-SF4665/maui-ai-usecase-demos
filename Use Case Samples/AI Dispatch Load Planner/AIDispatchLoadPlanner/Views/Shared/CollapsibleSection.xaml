@@ -4,23 +4,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="AIDispatchLoadPlanner.Views.Shared.CollapsibleSection">
 
-    <VerticalStackLayout Spacing="6">
-
-        <Button
-            x:Name="HeaderButton"
-            Clicked="OnToggle"
-            BackgroundColor="Transparent"
-            Padding="0"
-            HeightRequest="44"
-            HorizontalOptions="Fill"
-            CornerRadius="6"
-            TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-            FontFamily="OpenSansSemibold"
-            FontSize="14" />
-
-        <ContentView
-            x:Name="BodyHost" />
-
-    </VerticalStackLayout>
-
+    <ContentView.Content>
+        <VerticalStackLayout Spacing="6">
+            <Button
+                x:Name="HeaderButton"
+                Clicked="OnToggle"
+                BackgroundColor="Transparent"
+                Padding="0"
+                HeightRequest="44"
+                HorizontalOptions="Fill"
+                CornerRadius="6"
+                TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                FontFamily="OpenSansSemibold"
+                FontSize="14" />
+            <ContentView
+                x:Name="BodyHost" />
+        </VerticalStackLayout>
+    </ContentView.Content>
 </ContentView>

@@ -9,7 +9,7 @@
              x:DataType="rev:VehiclePanelViewModel">
 
     <ContentView.Resources>
-        <!-- Desktop row: full detail and actions, 104 dp. -->
+        <!-- Desktop row: full detail and actions, 124 dp. -->
         <DataTemplate x:Key="DesktopRow" x:DataType="rev:ShipmentRowViewModel">
             <Grid Padding="0,6" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" RowSpacing="2"
                   SemanticProperties.Description="{Binding AutomationName}">
@@ -80,7 +80,7 @@
         </DataTemplate>
     </ContentView.Resources>
 
-    <VerticalStackLayout Spacing="12" Padding="0">
+    <VerticalStackLayout Spacing="6" Padding="0">
 
         <!-- Vehicle header and capacity -->
         <VerticalStackLayout Spacing="8">
@@ -149,8 +149,8 @@
             <Label Text="No shipments are assigned to this vehicle." IsVisible="{Binding HasNoShipments}"
                    Style="{StaticResource SecondaryLabel}" FontSize="13" />
             <sfList:SfListView x:Name="ShipmentList" ItemsSource="{Binding Shipments}" SelectionMode="None"
-                               IsScrollingEnabled="False" ItemSize="104" ItemTapped="OnShipmentTapped"
-                               IsVisible="{Binding HasShipments}" />
+                               IsScrollingEnabled="False" ItemSize="124" ItemTapped="OnShipmentTapped" AutoFitMode="DynamicHeight"
+                               IsVisible="{Binding HasShipments}" Margin="0,0,0,-50"/>
         </VerticalStackLayout>
     </VerticalStackLayout>
 </ContentView>

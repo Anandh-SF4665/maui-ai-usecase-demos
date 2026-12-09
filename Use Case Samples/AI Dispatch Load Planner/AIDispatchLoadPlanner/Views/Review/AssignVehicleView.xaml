@@ -7,7 +7,7 @@
              x:DataType="rev:AssignVehicleViewModel">
     <VerticalStackLayout Spacing="12">
         <Label Text="{Binding Heading}" Style="{StaticResource TitleLabel}" />
-        <Label Text="Only vehicles that can take this shipment are listed. Figures are calculated by C#."
+        <Label Text="Only vehicles that can take this shipment are listed."
                Style="{StaticResource SecondaryLabel}" FontSize="13" />
 
         <shared:StateMessageView IsVisible="{Binding HasNoOptions}" Icon="&#xE88E;" ColorKey="StateBlue"

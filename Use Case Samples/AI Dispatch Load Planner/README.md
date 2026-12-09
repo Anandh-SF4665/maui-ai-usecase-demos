@@ -246,9 +246,12 @@ The sample does not include live maps, traffic, GPS, navigation, tracking, drive
 
 | Problem | What to do |
 |---|---|
-| "AI credentials are not configured" | Select **Configure** and enter the endpoint, key and deployment. |
+| "AI credentials are not configured" | Select **Configure** and enter the endpoint, key and deployment. For Azure OpenAI, use `https://<resource>.openai.azure.com/openai/v1` (a bare `https://<resource>.openai.azure.com` is also normalized automatically). |
 | "The suggested plan was rejected" | The answer failed validation and was discarded. Select **Retry**. If it keeps happening, check that the deployment follows the JSON-only instruction. |
 | "The planning service returned an error (401)" | The key or the endpoint is wrong. Open **Configure** and enter them again. |
+| "The planning service returned an error (404)" | The endpoint path or deployment is wrong. For Azure OpenAI, use the `/openai/v1` endpoint and the exact deployment name shown in Azure. |
+| "The planning service returned an error (400)" | The request was rejected by the deployment. The app displays the provider's detail below the error; verify the endpoint uses `/openai/v1` and the deployment supports chat completions and JSON output. |
+| "The planning service timed out" | The request did not complete within two minutes. Check connectivity, endpoint reachability and deployment availability, then retry. Visual Studio may show a first-chance `TaskCanceledException`; the sample handles it as a timeout. |
 | **Generate Dispatch Plan** is disabled | A package has no eligible vehicle. The message names the package. Edit it or add a vehicle. |
 | **Approve Dispatch Plan** is disabled | The hint under the button says how many blocking issues remain. |
 | A license banner shows | Set `SYNCFUSION_LICENSE_KEY` before you start the app. |
